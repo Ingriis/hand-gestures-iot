@@ -51,8 +51,6 @@ const ws = new WsClient({
   onStatus: status => {
     ui.wsStatus.textContent = status;
     ui.wsStatus.className = status.startsWith("Conectado") ? "service-ok" : "service-unknown";
-    ui.connectWsButton.textContent = status.startsWith("Conectado") || status.startsWith("Conectando") || status.startsWith("Reconexión")
-    ? "Desconectar WSS" : "Conectar WSS";
     refreshArmControl();
     logActivity(`WSS · ${status}`, status.startsWith("Conectado") ? "success" : "info");
   },
@@ -108,19 +106,19 @@ function handleWsMessage(message) {
 function refreshArmControl() {
   if (controller.armed) {
     ui.armButton.disabled = false;
-    ui.armButton.textContent = "Desarmar REST";
+    ui.armButton.textContent = "Deshabilitar control remoto";
     return;
   }
   const bothCalibrated = Boolean(calibration.left && calibration.right);
   const disconnected = vehicleReportedConnected === false;
   ui.armButton.disabled = !(ws.connected && bothCalibrated && disconnected && camera.active);
-  ui.armButton.textContent = "Armar REST";
+  ui.armButton.textContent = "Habilitar control remoto";
 }
 
 function updateControlUi(state) {
   const modePill = document.querySelector(".mode-pill");
   modePill.textContent = state.armed ? "MODO ARMADO · REST" : state.state === "ERROR" ? "ERROR · DESARMADO" : "MODO LOCAL · DESARMADO";
-  ui.armButton.textContent = state.armed ? "Desarmar REST" : "Armar REST";
+  ui.armButton.textContent = state.armed ? "Deshabilitar control remoto" : "Habilitar control remoto";
   if (state.candidate && state.requestedCommand === undefined && state.state !== "ENVIANDO") {
     const candidate = state.candidate;
     if (candidate.kind === "command") {
@@ -268,7 +266,6 @@ async function closeCamera() {
   ui.cameraStatus.textContent = "Cámara apagada";
   setModelStatus("Modelo sin cargar");
   ui.startButton.disabled = false;
-  ui.stopButton.disabled = true;
   ui.calibrateButton.disabled = true;
   ui.gestureStatus.textContent = "Esperando cámara";
   ui.commandStatus.textContent = "Ninguno";
@@ -294,7 +291,6 @@ async function startCamera() {
     ui.cameraStatus.textContent = "Cámara activa · procesamiento local";
     await tracker.initialize(setModelStatus);
     controller.startLocal();
-    ui.stopButton.disabled = false;
     ui.calibrateButton.disabled = false;
     lastVideoTime = -1;
     lastInferenceAt = 0;
@@ -312,7 +308,10 @@ async function startCamera() {
 }
 
 ui.startButton.addEventListener("click", startCamera);
-ui.stopButton.addEventListener("click", () => { void closeCamera(); });
+ui.stopButton.addEventListener("click", () => {
+  if (camera.active || starting || ui.stage.classList.contains("is-live")) void closeCamera();
+  else void controller.emergencyStop();
+});
 ui.calibrateButton.addEventListener("click", () => {
   if (controller.armed || controller.activeCommandId !== null) {
     void controller.setLocal("Calibración iniciada · control desarmado");
@@ -344,14 +343,6 @@ ui.invertHandsButton.addEventListener("click", () => {
   refreshArmControl();
   logActivity(inverted ? "Etiquetas izquierda/derecha invertidas manualmente." : "Etiquetas automáticas restauradas.", "info");
 });
-ui.connectWsButton.addEventListener("click", () => {
-  if (ws.connected || ws.socket?.readyState === WebSocket.CONNECTING) {
-    ws.disconnect();
-    return;
-  }
-  ws.connect();
-  logActivity("Conectando WSS en modo de escucha; la app no transmite por WebSocket.");
-});
 ui.armButton.addEventListener("click", () => {
   if (controller.armed) {
     void controller.setLocal("Envío REST desarmado manualmente.");
@@ -366,14 +357,12 @@ ui.armButton.addEventListener("click", () => {
     logActivity(error.message, "error");
   }
 });
-ui.stopActionButton.addEventListener("click", () => {
-  void controller.emergencyStop();
-  ui.commandStatus.textContent = controller.armed ? "DETENER prioritario" : "Parada local · envío desarmado";
-});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     if (camera.active) void closeCamera();
     if (ws.connected) ws.disconnect();
+  } else {
+    ws.connect();
   }
 });
 window.addEventListener("pagehide", () => {
@@ -382,5 +371,7 @@ window.addEventListener("pagehide", () => {
 });
 
 ui.rdsStatus.textContent = "Sin verificar";
+ui.wsStatus.textContent = "Conectando automáticamente…";
+ws.connect();
 logActivity("Modo local y desarmado. REST disponible solo mediante POST /vehicles/1/movements.");
 refreshArmControl();

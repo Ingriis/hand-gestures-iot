@@ -1,7 +1,7 @@
 import { CONFIG } from "./config.js";
 
 export const WS_URL = "wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/1";
-const MAX_RECONNECT_ATTEMPTS = 5;
+const MAX_RECONNECT_DELAY_MS = 30000;
 
 export class WsClient {
   constructor({ onStatus = () => {}, onMessage = () => {}, onError = () => {}, onDisconnect = () => {} } = {}) {
@@ -57,10 +57,10 @@ export class WsClient {
   }
 
   #scheduleReconnect() {
-    if (this.manualClose || this.reconnectAttempt >= MAX_RECONNECT_ATTEMPTS) return;
-    const delay = Math.min(1000 * 2 ** this.reconnectAttempt, 16000);
+    if (this.manualClose) return;
+    const delay = Math.min(1000 * 2 ** this.reconnectAttempt, MAX_RECONNECT_DELAY_MS);
     this.reconnectAttempt++;
-    this.onStatus(`Reconexión en ${delay / 1000}s (${this.reconnectAttempt}/${MAX_RECONNECT_ATTEMPTS})`);
+    this.onStatus(`Reconexión automática en ${delay / 1000}s · intento ${this.reconnectAttempt}`);
     this.reconnectTimer = setTimeout(() => this.#open(), delay);
   }
 

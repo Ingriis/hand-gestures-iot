@@ -27,9 +27,7 @@ export const ui = {
   stopButton: document.querySelector("#stopCamera"),
   calibrateButton: document.querySelector("#calibrate"),
   invertHandsButton: document.querySelector("#invertHands"),
-  connectWsButton: document.querySelector("#connectWs"),
   armButton: document.querySelector("#armToggle"),
-  stopActionButton: document.querySelector("#stopAction"),
 };
 
 let handSidesInverted = false;

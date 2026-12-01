@@ -16,8 +16,8 @@ La interfaz usa un tema visual futurista de centro de mando, con estados de alto
 3. Abre `http://localhost:8765` en Chrome o Brave.
 4. Pulsa **Iniciar cámara** y permite el acceso. Para comprobar dos manos, mantén ambas abiertas, iluminadas y completas dentro del cuadro.
 5. Pulsa **Calibrar postura neutral** y mantén ambas manos en la postura neutra durante aproximadamente un segundo.
-6. Con el vehículo físico desconectado, conecta WSS en modo escucha. El envío REST seguirá desarmado hasta pulsar **Habilitar envío REST**.
-7. Pulsa **Cerrar cámara** cuando termines. También se detiene al ocultar la pestaña.
+6. WSS se conecta automáticamente en modo escucha. El envío REST sigue desarmado hasta pulsar **Habilitar control remoto**.
+7. Pulsa **DETENER + CERRAR** cuando termines. Solicita STOP si el control está armado, desarma y apaga la cámara; con REST desarmado, la parada es solo local. También se apaga al ocultar la pestaña.
 
 La primera carga requiere acceso a jsDelivr para Tasks Vision y al almacenamiento de Google para el modelo y WASM. MediaPipe infiere en el dispositivo. Su librería puede reportar métricas de uso, pero esta aplicación no envía el video ni lo guarda.
 
@@ -49,7 +49,7 @@ MediaPipe Tasks Vision está fijado en **1.2.3**; WASM usa la misma versión y e
 
 La calibración recoge 16 muestras por mano en postura neutral y muestra el progreso por separado. Para los controles básicos, la mano izquierda usa pulgar arriba para avanzar y pulgar abajo para retroceder. Las diagonales combinan esa dirección con la mano derecha: índice arriba elige izquierda e índice + medio arriba elige derecha. La lista ilumina el comando candidato y el seguimiento muestra en texto qué dedos detecta. Una barra indica el tiempo de confirmación. Abre por completo cualquier mano para detener. El motor de gestos es una función pura en `gesture-engine.js`.
 
-La interfaz está ajustada al alto visible de la ventana: no permite desplazamiento de página y conserva el botón DETENER al alcance. En pantallas estrechas reorganiza los controles y movimientos dentro del mismo viewport.
+La interfaz está ajustada al alto visible de la ventana: no permite desplazamiento de página y conserva el botón combinado **DETENER + CERRAR** al alcance. En pantallas estrechas reorganiza los controles y movimientos dentro del mismo viewport.
 
 | Mano / gesto | Interpretación | command_id de vehículo 1 |
 | --- | --- | ---: |

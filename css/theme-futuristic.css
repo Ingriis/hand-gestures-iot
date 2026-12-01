@@ -188,6 +188,9 @@ body::before {
   border-color: #8770e8;
   background: linear-gradient(135deg, #493a86, #282456);
   box-shadow: 0 0 18px #967bff24;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.05;
 }
 
 .button-stop {

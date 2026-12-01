@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
     <link rel="stylesheet" href="./css/styles.css" />
-    <link rel="stylesheet" href="./css/responsive.css?v=10" />
+    <link rel="stylesheet" href="./css/responsive.css?v=11" />
     <link rel="stylesheet" href="./css/theme-futuristic.css?v=1" />
     <script type="importmap">
       {
@@ -45,12 +45,10 @@
           </div>
           <div class="controls" aria-label="Controles de cámara">
             <button id="startCamera" class="button button-primary" type="button">Iniciar cámara</button>
-            <button id="stopCamera" class="button" type="button" disabled>Cerrar cámara</button>
+            <button id="stopCamera" class="button button-stop" type="button" aria-label="Detener el control y cerrar la cámara; si REST está desarmado, la parada solo será local">DETENER + CERRAR</button>
             <button id="calibrate" class="button" type="button" disabled>Calibrar neutral</button>
             <button id="invertHands" class="button" type="button" aria-pressed="false">Invertir manos</button>
-            <button id="connectWs" class="button" type="button">Conectar WSS</button>
-            <button id="armToggle" class="button button-arm" type="button" disabled>Armar REST</button>
-            <button id="stopAction" class="button button-stop" type="button" aria-label="Detener prioritariamente; solo envía REST cuando el control está armado">DETENER</button>
+            <button id="armToggle" class="button button-arm" type="button" disabled>Habilitar control remoto</button>
           </div>
           <p id="safetyNotice" class="notice">Modo local: no se envían comandos. Para control REST se requiere calibración y conexión WSS; arma el envío solo con el vehículo físico desconectado.</p>
         </div>
