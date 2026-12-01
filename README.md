@@ -2,6 +2,11 @@
 
 Aplicación estática independiente de CONTROL. MediaPipe procesa el video en el navegador y dibuja hasta dos manos, 21 landmarks por mano. El envío REST inicia desarmado y solo usa el endpoint de movimientos elegido. No conecta un vehículo físico ni transmite imágenes.
 
+## Publicación
+
+- GitHub: [Ingriis/hand-gestures-iot](https://github.com/Ingriis/hand-gestures-iot)
+- GitHub Pages: [https://ingriis.github.io/hand-gestures-iot/](https://ingriis.github.io/hand-gestures-iot/) — habilita Pages en **Settings → Pages**, seleccionando la rama `main` y la carpeta `/ (root)` para publicar el sitio.
+
 ## Ejecutar localmente
 
 1. Abre esta carpeta como proyecto independiente en VS Code.
