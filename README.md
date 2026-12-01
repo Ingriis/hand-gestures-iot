@@ -16,7 +16,7 @@ La interfaz usa un tema visual futurista de centro de mando, con estados de alto
 3. Abre `http://localhost:8765` en Chrome o Brave.
 4. Pulsa **Iniciar cámara** y permite el acceso. Para comprobar dos manos, mantén ambas abiertas, iluminadas y completas dentro del cuadro.
 5. Pulsa **Calibrar postura neutral** y mantén ambas manos en la postura neutra durante aproximadamente un segundo.
-6. WSS se conecta automáticamente en modo escucha. El envío REST sigue desarmado hasta pulsar **Habilitar control remoto**.
+6. WSS se conecta automáticamente en modo escucha. El envío REST sigue desarmado hasta pulsar **Habilitar control remoto** después de calibrar y recibir el estado `conectado=false`.
 7. Pulsa **DETENER + CERRAR** cuando termines. Solicita STOP si el control está armado, desarma y apaga la cámara; con REST desarmado, la parada es solo local. También se apaga al ocultar la pestaña.
 
 La primera carga requiere acceso a jsDelivr para Tasks Vision y al almacenamiento de Google para el modelo y WASM. MediaPipe infiere en el dispositivo. Su librería puede reportar métricas de uso, pero esta aplicación no envía el video ni lo guarda.
@@ -39,6 +39,9 @@ js/api-client.js
 js/ws-client.js
 js/ui.js
 tests/gesture-engine.test.js
+tests/command-controller.test.js
+tests/api-client.test.js
+tests/ws-client.test.js
 ```
 
 Ejecuta las pruebas de reconocimiento con `npm test` (Node.js 18 o posterior).
@@ -77,8 +80,9 @@ Los umbrales iniciales ajustables están en `config.js`: dirección del pulgar d
 - STOP, pérdida/ambigüedad, cambio de comando o desconexión desarman y requieren rearme manual. Si WSS se cae estando armado, se intenta STOP por REST; si no hay red, no se afirma detención física.
 - No se consulta RDS porque no está permitido usar otros endpoints. El indicador RDS se mantiene en **Sin verificar**.
 - Los eventos remotos se insertan con `textContent`; no se guardan credenciales ni se usan otros endpoints.
+- WSS se conecta automáticamente al iniciar, reintenta con espera creciente hasta cerrar la página y vuelve a conectar al recuperarse la pestaña.
 
-Estados: `DESARMADO`, `LOCAL`, `ARMADO`, `ENVIANDO`, `ERROR`. Al abrir la aplicación se está desarmado; cámara, WSS y control se activan mediante acciones explícitas. La conexión WSS puede reintentar hasta cinco veces con espera creciente, pero nunca rearma el envío automáticamente.
+Estados: `DESARMADO`, `LOCAL`, `ARMADO`, `ENVIANDO`, `ERROR`. Al abrir la aplicación se está desarmado. Cámara y control requieren acciones explícitas; WSS se conecta automáticamente, reintenta con espera creciente y nunca rearma el envío por sí solo.
 
 ## Integración futura con CONTROL
 
@@ -86,4 +90,4 @@ Mover `gesture-engine.js` y el arbitraje de `command-controller.js` como módulo
 
 ## Estado de validación
 
-Las pruebas unitarias con landmarks sintéticos cubren pulgar arriba/abajo, las cuatro diagonales, los controles de horquillas con mano derecha sola y la pérdida de una mano. La cámara real, la lectura simultánea de ambas manos con esta versión, los envíos REST y la correlación de eventos WSS deben validarse en el navegador con el vehículo físico desconectado.
+Consulta [la matriz de pruebas y evidencias](docs/resultados-pruebas.md). Las 19 pruebas automatizadas verifican el motor de gestos, el cliente REST con respuestas simuladas, el filtrado WSS y el arbitraje seguro; la cámara real y los contratos REST/WSS requieren comprobación en el navegador con el vehículo físico desconectado.

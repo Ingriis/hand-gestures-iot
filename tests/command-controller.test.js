@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { CommandController } from "../js/command-controller.js";
+
+function setup({ fail = false } = {}) {
+  const calls = [];
+  const api = {
+    async sendMovement(commandId) {
+      calls.push(commandId);
+      if (fail) throw new Error("red caída");
+      return { status: 200, body: { ok: true } };
+    },
+  };
+  const controller = new CommandController(api);
+  controller.arm({ wsConnected: true, calibrated: true });
+  return { controller, calls };
+}
+
+const command = commandId => ({ kind: "command", commandId, gesture: `COMANDO ${commandId}` });
+const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+
+test("envía solo tras 500 ms estable y no duplica el movimiento activo", async () => {
+  const { controller, calls } = setup();
+  controller.update(command(1), 0);
+  controller.update(command(1), 499);
+  assert.deepEqual(calls, []);
+  controller.update(command(1), 500);
+  await flush();
+  controller.update(command(1), 900);
+  assert.deepEqual(calls, [1]);
+  assert.equal(controller.activeCommandId, 1);
+});
+
+test("al perder el seguimiento detiene y desarma después de 200 ms", async () => {
+  const { controller, calls } = setup();
+  controller.update(command(1), 0);
+  controller.update(command(1), 500);
+  await flush();
+  controller.update({ kind: "lost", reason: "sin manos" }, 600);
+  controller.update({ kind: "lost", reason: "sin manos" }, 800);
+  await flush();
+  assert.deepEqual(calls, [1, 9]);
+  assert.equal(controller.armed, false);
+});
+
+test("un cambio de dirección detiene y exige rearme antes del siguiente comando", async () => {
+  const { controller, calls } = setup();
+  controller.update(command(1), 0);
+  controller.update(command(1), 500);
+  await flush();
+  controller.update(command(2), 600);
+  controller.update(command(2), 1100);
+  await flush();
+  assert.deepEqual(calls, [1, 9]);
+  assert.equal(controller.armed, false);
+});
+
+test("un gesto ambiguo sostenido activa STOP y desarma", async () => {
+  const { controller, calls } = setup();
+  controller.update(command(1), 0);
+  controller.update(command(1), 500);
+  await flush();
+  const ambiguous = { kind: "ambiguous", reason: "conflicto" };
+  controller.update(ambiguous, 600);
+  controller.update(ambiguous, 800);
+  await flush();
+  assert.deepEqual(calls, [1, 9]);
+  assert.equal(controller.armed, false);
+});
+
+test("el botón de parada manual envía STOP prioritario cuando está armado", async () => {
+  const { controller, calls } = setup();
+  await controller.emergencyStop();
+  assert.deepEqual(calls, [9]);
+  assert.equal(controller.armed, false);
+});
+
+test("una desconexión WSS intenta STOP y deja el control desarmado", async () => {
+  const { controller, calls } = setup();
+  controller.update(command(1), 0);
+  controller.update(command(1), 500);
+  await flush();
+  await controller.connectionLost("WSS cerrado");
+  assert.deepEqual(calls, [1, 9]);
+  assert.equal(controller.armed, false);
+});
+
+test("un error HTTP cambia el estado a ERROR y no reenvía", async () => {
+  const { controller, calls } = setup({ fail: true });
+  controller.update(command(2), 0);
+  controller.update(command(2), 500);
+  await flush();
+  assert.deepEqual(calls, [2]);
+  assert.equal(controller.armed, false);
+  assert.equal(controller.state, "ERROR");
+});

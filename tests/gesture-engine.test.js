@@ -44,6 +44,24 @@ test("un gesto de horquilla con la mano derecha sola se conserva", () => {
   assert.equal(getGestureCandidate([hand("right", { fingers: ["index", "middle"] })]).commandId, 6);
 });
 
+test("el pulgar arriba de la derecha activa luces", () => {
+  assert.equal(getGestureCandidate([hand("right", { thumb: "up" })]).commandId, 8);
+});
+
+test("la palma abierta activa STOP inmediato", () => {
+  const open = hand("right", { thumb: "up", fingers: ["index", "middle", "ring", "pinky"] });
+  const candidate = getGestureCandidate([open]);
+  assert.equal(candidate.kind, "stop");
+  assert.equal(candidate.commandId, 9);
+  assert.equal(candidate.immediate, true);
+});
+
+test("dos comandos incompatibles se resuelven con STOP", () => {
+  const candidate = getGestureCandidate([hand("left", { thumb: "up" }), hand("right", { thumb: "up" })]);
+  assert.equal(candidate.kind, "stop");
+  assert.equal(candidate.commandId, 9);
+});
+
 test("la pérdida de una mano no inventa una diagonal", () => {
   assert.notEqual(getGestureCandidate([hand("left", { thumb: "up" })]).commandId, 13);
   assert.notEqual(getGestureCandidate([hand("left", { thumb: "up" })]).commandId, 14);
