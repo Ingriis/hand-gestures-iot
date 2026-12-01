@@ -45,7 +45,9 @@ MediaPipe Tasks Vision está fijado en **1.2.3**; WASM usa la misma versión y e
 
 ## Gestos locales y calibración
 
-La calibración recoge 16 muestras por mano en postura neutral y muestra el progreso por separado. Para los controles básicos, la mano izquierda usa pulgar arriba para avanzar y pulgar abajo para retroceder. Las diagonales combinan esa dirección con la mano derecha: índice arriba elige izquierda e índice + medio arriba elige derecha. La lista ilumina el comando candidato y el seguimiento muestra pulgar, índice y medio detectados. Abre por completo cualquier mano para detener. El motor de gestos es una función pura en `gesture-engine.js`.
+La calibración recoge 16 muestras por mano en postura neutral y muestra el progreso por separado. Para los controles básicos, la mano izquierda usa pulgar arriba para avanzar y pulgar abajo para retroceder. Las diagonales combinan esa dirección con la mano derecha: índice arriba elige izquierda e índice + medio arriba elige derecha. La lista ilumina el comando candidato y el seguimiento muestra en texto qué dedos detecta. Una barra indica el tiempo de confirmación. Abre por completo cualquier mano para detener. El motor de gestos es una función pura en `gesture-engine.js`.
+
+La interfaz está ajustada al alto visible de la ventana: no permite desplazamiento de página y conserva el botón DETENER al alcance. En pantallas estrechas reorganiza los controles y movimientos dentro del mismo viewport.
 
 | Mano / gesto | Interpretación | command_id de vehículo 1 |
 | --- | --- | ---: |

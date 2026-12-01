@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
     <link rel="stylesheet" href="./css/styles.css" />
-    <link rel="stylesheet" href="./css/responsive.css?v=9" />
+    <link rel="stylesheet" href="./css/responsive.css?v=10" />
     <script type="importmap">
       {
         "imports": {
@@ -28,7 +28,7 @@
           <h1>Visión por computadora</h1>
           <p class="lede">Detección local de ambas manos con MediaPipe. El video se procesa en este navegador y no se transmite.</p>
         </div>
-        <div class="mode-pill"><span class="dot" aria-hidden="true"></span> MODO LOCAL · DESARMADO</div>
+          <div class="mode-pill" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span> MODO LOCAL · DESARMADO</div>
       </header>
 
       <section class="workspace" aria-label="Detector de manos">
@@ -61,11 +61,12 @@
             <div class="hand-row"><span class="hand-icon" aria-hidden="true">→</span><div><strong>Mano derecha</strong><p id="rightHandStatus" class="muted">No detectada</p></div></div>
             <div class="readout"><span>Manos detectadas</span><strong id="handCount">0 / 2</strong></div>
             <div class="readout"><span>Gesto</span><strong id="gestureStatus">Esperando cámara</strong></div>
-            <div class="readout"><span>Comando solicitado</span><strong id="commandStatus">Ninguno</strong></div>
-            <div class="calibration-readout"><span id="calibrationStatus">Calibración pendiente</span><progress id="calibrationProgress" max="32" value="0"></progress></div>
+            <div class="readout"><span>Comando</span><strong id="commandStatus">Ninguno</strong></div>
+            <div class="calibration-readout"><span id="calibrationStatus">Calibración pendiente</span><progress id="calibrationProgress" max="32" value="0" aria-label="Progreso de calibración de ambas manos"></progress></div>
+            <div class="confirm-readout"><span id="confirmStatus">Modo local · solo visualización</span><progress id="confirmProgress" max="500" value="0" aria-label="Confirmación temporal del gesto"></progress></div>
           </section>
           <section class="info-card movement-card">
-            <h2>Movimientos de las manos</h2>
+            <h2>Movimientos de las manos <span class="movement-hint">La fila resaltada es la detectada</span></h2>
             <ul class="movement-list" aria-label="Gestos y acciones del vehículo">
               <li data-command-id="1"><span class="movement-symbol">👍</span><strong>Avanzar · #1</strong><small>Izquierda: pulgar arriba</small></li>
               <li data-command-id="2"><span class="movement-symbol">👎</span><strong>Retroceder · #2</strong><small>Izquierda: pulgar abajo</small></li>

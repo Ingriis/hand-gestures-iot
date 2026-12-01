@@ -14,6 +14,8 @@ export const ui = {
   commandStatus: document.querySelector("#commandStatus"),
   calibrationStatus: document.querySelector("#calibrationStatus"),
   calibrationProgress: document.querySelector("#calibrationProgress"),
+  confirmStatus: document.querySelector("#confirmStatus"),
+  confirmProgress: document.querySelector("#confirmProgress"),
   apiStatus: document.querySelector("#apiStatus"),
   wsStatus: document.querySelector("#wsStatus"),
   rdsStatus: document.querySelector("#rdsStatus"),
@@ -125,9 +127,10 @@ export function updateHands(hands) {
 function fingerSummary(landmarks) {
   const state = getFingerState(landmarks);
   if (!state) return "Detectada · puntos no válidos";
-  const { thumb, index, middle, ring, pinky } = state.extended;
-  const arrow = value => value ? "↑" : "·";
-  return `21 pts · P${arrow(thumb)} I${arrow(index)} M${arrow(middle)} A${arrow(ring)} m${arrow(pinky)}`;
+  if (state.openPalm) return "Palma abierta · DETENER";
+  const { thumb, index, middle } = state.extended;
+  const finger = (name, extended) => `${name} ${extended ? "arriba" : "cerrado"}`;
+  return `21 pts · ${finger("Pulgar", thumb)} · ${finger("índice", index)} · ${finger("medio", middle)}`;
 }
 
 export function highlightMovement(commandId = null) {
