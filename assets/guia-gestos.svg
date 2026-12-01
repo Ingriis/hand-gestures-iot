@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040" role="img" aria-labelledby="title desc">
   <title id="title">Guía visual de gestos para la carretilla IoT</title>
-  <desc id="desc">Pulgar arriba o abajo con la mano izquierda mueve la carretilla. La derecha controla horquillas y luces. Una palma abierta detiene la carretilla.</desc>
+  <desc id="desc">Pulgar arriba o abajo con la mano izquierda mueve la carretilla; la mano derecha selecciona las diagonales. La derecha controla horquillas y luces. Una palma abierta detiene la carretilla.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#101b2c"/>
@@ -23,7 +23,7 @@
 
   <rect x="48" y="145" width="820" height="700" rx="24" class="panel"/>
   <text x="78" y="194" class="panelTitle">← MANO IZQUIERDA · DIRECCIÓN Y AVANCE</text>
-  <text x="80" y="226" class="itemText">Pulgar arriba/abajo; dedos cerrados. Para diagonales, desplaza la palma.</text>
+  <text x="80" y="226" class="itemText">Pulgar arriba/abajo; dedos cerrados. Usa la mano derecha para diagonales.</text>
 
   <g transform="translate(80 250)">
     <rect width="360" height="112" rx="15" class="card"/>
@@ -37,29 +37,29 @@
     <text x="76" y="45" class="itemTitle">Pulgar abajo</text>
     <text x="76" y="75" class="itemText">RETROCEDER</text>
   </g>
-  <text x="82" y="405" class="itemTitle">Diagonales: pulgar arriba/abajo + desplaza la palma:</text>
+  <text x="82" y="405" class="itemTitle">Diagonales: combina ambas manos</text>
   <g transform="translate(80 425)">
     <rect width="360" height="92" rx="14" class="card"/>
     <text x="18" y="57" class="symbol">↖</text>
-    <text x="70" y="39" class="itemTitle">Pulgar arriba + izquierda</text>
+    <text x="70" y="39" class="itemTitle">Izq 👍 + der ☝️</text>
     <text x="70" y="66" class="itemText">AVANZAR + IZQUIERDA</text>
   </g>
   <g transform="translate(466 425)">
     <rect width="360" height="92" rx="14" class="card"/>
     <text x="18" y="57" class="symbol">↗</text>
-    <text x="70" y="39" class="itemTitle">Pulgar arriba + derecha</text>
+    <text x="70" y="39" class="itemTitle">Izq 👍 + der ✌️</text>
     <text x="70" y="66" class="itemText">AVANZAR + DERECHA</text>
   </g>
   <g transform="translate(80 535)">
     <rect width="360" height="92" rx="14" class="card"/>
     <text x="18" y="57" class="symbol">↙</text>
-    <text x="70" y="39" class="itemTitle">Pulgar abajo + izquierda</text>
+    <text x="70" y="39" class="itemTitle">Izq 👎 + der ☝️</text>
     <text x="70" y="66" class="itemText">RETROCEDER + IZQUIERDA</text>
   </g>
   <g transform="translate(466 535)">
     <rect width="360" height="92" rx="14" class="card"/>
     <text x="18" y="57" class="symbol">↘</text>
-    <text x="70" y="39" class="itemTitle">Pulgar abajo + derecha</text>
+    <text x="70" y="39" class="itemTitle">Izq 👎 + der ✌️</text>
     <text x="70" y="66" class="itemText">RETROCEDER + DERECHA</text>
   </g>
 

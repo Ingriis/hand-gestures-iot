@@ -73,25 +73,12 @@ export function getFingerState(landmarks) {
   };
 }
 
-function leftHandCommand(landmarks, calibration) {
-  const current = palmMetrics(landmarks);
+function leftHandCommand(landmarks) {
   const fingers = getFingerState(landmarks);
-  if (!current || !fingers) return { kind: "ambiguous", reason: "No se pudieron medir los dedos." };
+  if (!fingers) return { kind: "ambiguous", reason: "No se pudieron medir los dedos." };
   const { thumb, index, middle, ring, pinky } = fingers.extended;
   const thumbPose = thumb && !index && !middle && !ring && !pinky;
   if (!thumbPose || !fingers.thumbDirection) return { kind: "neutral", gesture: "Neutral", source: "left" };
-  if (!calibration) {
-    return fingers.thumbDirection === "up"
-      ? { kind: "command", commandId: CONFIG.commands.ADVANCE, gesture: "PULGAR ARRIBA · AVANZAR", source: "left" }
-      : { kind: "command", commandId: CONFIG.commands.REVERSE, gesture: "PULGAR ABAJO · RETROCEDER", source: "left" };
-  }
-  const horizontal = (CONFIG.mirrorPreview ? calibration.center.x - current.center.x : current.center.x - calibration.center.x) / calibration.palmLength;
-  const turnRight = horizontal > CONFIG.gestures.lateralPalmLengths;
-  const turnLeft = horizontal < -CONFIG.gestures.lateralPalmLengths;
-  if (fingers.thumbDirection === "up" && turnLeft) return { kind: "command", commandId: CONFIG.commands.ADVANCE_LEFT, gesture: "AVANZAR + IZQUIERDA", source: "left" };
-  if (fingers.thumbDirection === "up" && turnRight) return { kind: "command", commandId: CONFIG.commands.ADVANCE_RIGHT, gesture: "AVANZAR + DERECHA", source: "left" };
-  if (fingers.thumbDirection === "down" && turnLeft) return { kind: "command", commandId: CONFIG.commands.REVERSE_LEFT, gesture: "RETROCEDER + IZQUIERDA", source: "left" };
-  if (fingers.thumbDirection === "down" && turnRight) return { kind: "command", commandId: CONFIG.commands.REVERSE_RIGHT, gesture: "RETROCEDER + DERECHA", source: "left" };
   if (fingers.thumbDirection === "up") return { kind: "command", commandId: CONFIG.commands.ADVANCE, gesture: "PULGAR ARRIBA · AVANZAR", source: "left" };
   if (fingers.thumbDirection === "down") return { kind: "command", commandId: CONFIG.commands.REVERSE, gesture: "PULGAR ABAJO · RETROCEDER", source: "left" };
   return { kind: "neutral", gesture: "Neutral", source: "left" };
@@ -123,9 +110,18 @@ export function getGestureCandidate(hands, calibration = {}) {
   const rightFist = rightState?.fist;
   if (leftFist && rightFist) return { kind: "stop", commandId: CONFIG.commands.STOP, gesture: "AMBOS PUÑOS · DETENER", immediate: true };
 
-  const candidates = [];
-  if (left) candidates.push(leftHandCommand(left.landmarks, calibration.left));
-  if (right) candidates.push(rightHandCommand(right.landmarks));
+  const leftCandidate = left ? leftHandCommand(left.landmarks) : { kind: "neutral", gesture: "Sin mano izquierda" };
+  const rightCandidate = right ? rightHandCommand(right.landmarks) : { kind: "neutral", gesture: "Sin mano derecha" };
+  const diagonalCommands = {
+    "1:5": [CONFIG.commands.ADVANCE_LEFT, "AVANZAR + IZQUIERDA"],
+    "1:6": [CONFIG.commands.ADVANCE_RIGHT, "AVANZAR + DERECHA"],
+    "2:5": [CONFIG.commands.REVERSE_LEFT, "RETROCEDER + IZQUIERDA"],
+    "2:6": [CONFIG.commands.REVERSE_RIGHT, "RETROCEDER + DERECHA"],
+  };
+  const diagonal = diagonalCommands[`${leftCandidate.commandId}:${rightCandidate.commandId}`];
+  if (diagonal) return { kind: "command", commandId: diagonal[0], gesture: diagonal[1], source: "both" };
+
+  const candidates = [leftCandidate, rightCandidate];
   const commands = candidates.filter(candidate => candidate.kind === "command");
   if (commands.length > 1) {
     return { kind: "stop", commandId: CONFIG.commands.STOP, gesture: "CONFLICTO · DETENER", reason: "Se detectaron dos comandos simultáneos.", immediate: true };

@@ -13,7 +13,6 @@ export const CONFIG = Object.freeze({
     trackingLossMs: 200,
     calibrationSamples: 16,
     maxCalibrationFrames: 80,
-    lateralPalmLengths: 0.5,
     thumbDirectionRatio: 0.28,
     fingerExtensionRatio: 1.13,
     thumbExtensionRatio: 1.08,
