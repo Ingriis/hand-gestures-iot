@@ -1,0 +1,75 @@
+# Práctica 5.1 · Visión por computadora para IoT
+
+Aplicación estática independiente de CONTROL. MediaPipe procesa el video en el navegador y dibuja hasta dos manos, 21 landmarks por mano. El envío REST inicia desarmado y solo usa el endpoint de movimientos elegido. No conecta un vehículo físico ni transmite imágenes.
+
+## Ejecutar localmente
+
+1. Abre esta carpeta como proyecto independiente en VS Code.
+2. Ejecuta `python serve.py` desde esta carpeta. Este servidor registra `text/javascript` para los módulos ES; en este Windows, `python -m http.server` servía `.js` como `text/plain` y el navegador no los ejecutaba.
+3. Abre `http://localhost:8765` en Chrome o Brave.
+4. Pulsa **Iniciar cámara** y permite el acceso. Para comprobar dos manos, mantén ambas abiertas, iluminadas y completas dentro del cuadro.
+5. Pulsa **Calibrar postura neutral** y mantén ambas manos en la postura neutra durante aproximadamente un segundo.
+6. Con el vehículo físico desconectado, conecta WSS en modo escucha. El envío REST seguirá desarmado hasta pulsar **Habilitar envío REST**.
+7. Pulsa **Cerrar cámara** cuando termines. También se detiene al ocultar la pestaña.
+
+La primera carga requiere acceso a jsDelivr para Tasks Vision y al almacenamiento de Google para el modelo y WASM. MediaPipe infiere en el dispositivo. Su librería puede reportar métricas de uso, pero esta aplicación no envía el video ni lo guarda.
+
+## Módulos
+
+```text
+index.html
+favicon.svg
+serve.py
+css/styles.css
+js/bootstrap.js
+js/app.js
+js/config.js
+js/camera.js
+js/hand-tracker.js
+js/gesture-engine.js
+js/command-controller.js
+js/api-client.js
+js/ws-client.js
+js/ui.js
+```
+
+MediaPipe Tasks Vision está fijado en **1.2.3**; WASM usa la misma versión y el modelo oficial `hand_landmarker/hand_landmarker/float16/1`. El detector corre en modo `VIDEO`, `numHands: 2`, con inferencia limitada a 24 FPS. El Canvas dibuja las conexiones y los 21 puntos; video y Canvas se reflejan juntos. La orientación de entrada se configura para la cámara observada y la lateralidad de dos manos se asigna por su posición horizontal. El botón **Invertir manos** permite corregir una cámara que entregue la imagen con la orientación contraria; al cambiarlo se borra la calibración. La mano izquierda ahora controla el movimiento por desplazamiento de la palma, sin estimar inclinación de muñeca.
+
+## Gestos locales y calibración
+
+La calibración recoge 16 muestras por mano y guarda el centro neutral para reconocer desplazamientos diagonales. Para los controles básicos basta con la mano izquierda: pulgar arriba con los otros dedos cerrados avanza; pulgar abajo retrocede. Abre por completo cualquier mano para detener. El motor de gestos es una función pura en `gesture-engine.js`.
+
+| Mano / gesto | Interpretación | command_id de vehículo 1 |
+| --- | --- | ---: |
+| Izquierda, pulgar arriba y otros dedos cerrados | AVANZAR | 1 |
+| Izquierda, pulgar abajo y otros dedos cerrados | RETROCEDER | 2 |
+| Izquierda, pulgar arriba + desplazar a izquierda/derecha | AVANZAR_IZQUIERDA / AVANZAR_DERECHA | 13 / 14 |
+| Izquierda, pulgar abajo + desplazar a izquierda/derecha | RETROCEDER_IZQUIERDA / RETROCEDER_DERECHA | 15 / 16 |
+| Derecha, índice extendido | SUBIR_HORQUILLAS | 5 |
+| Derecha, índice y medio extendidos | BAJAR_HORQUILLAS | 6 |
+| Derecha, pulgar arriba (otros dedos cerrados) | LUCES | 8 |
+| Palma abierta en cualquier mano / ambas manos en puño / botón DETENER | DETENER prioritario | 9 |
+
+Los umbrales iniciales ajustables están en `config.js`: desplazamiento horizontal de 0.5 longitudes de palma y extensión de dedo 1.13. Se confirma un gesto estable por 250 ms; pérdida o ambigüedad se filtra durante 200 ms. La palma abierta, ambos puños o botón DETENER activan STOP inmediatamente. Una respuesta REST aceptada no equivale a movimiento físico.
+
+## Contratos y estados de seguridad
+
+- Vehículo de referencia: `1`.
+- **Único endpoint REST:** `POST https://vehiculo-iot-ingrid.duckdns.org/vehicles/1/movements`.
+- Cuerpo: `{"command_id": <id_comando>}`. No se consultan otros endpoints REST. El catálogo de movimientos se ajustó a la lista compartida en la captura; RETROCEDER usa `command_id: 2`.
+- Timeout REST: 8 s. No hay reintentos automáticos. Abortar una petición no garantiza que el servidor no la procese.
+- WSS de escucha: `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/1`. Solo recibe `initial_state` y `movement`; la aplicación no transmite comandos por WSS.
+- El envío requiere cámara activa, calibración de ambas manos, WSS abierto y un `initial_state` con `conectado: false`. La API se valida solo con una respuesta al único endpoint permitido; por ello aparece sin probar antes del primer envío.
+- STOP, pérdida/ambigüedad, cambio de comando o desconexión desarman y requieren rearme manual. Si WSS se cae estando armado, se intenta STOP por REST; si no hay red, no se afirma detención física.
+- No se consulta RDS porque no está permitido usar otros endpoints. El indicador RDS se mantiene en **Sin verificar**.
+- Los eventos remotos se insertan con `textContent`; no se guardan credenciales ni se usan otros endpoints.
+
+Estados: `DESARMADO`, `LOCAL`, `ARMADO`, `ENVIANDO`, `ERROR`. Al abrir la aplicación se está desarmado; cámara, WSS y control se activan mediante acciones explícitas. La conexión WSS puede reintentar hasta cinco veces con espera creciente, pero nunca rearma el envío automáticamente.
+
+## Integración futura con CONTROL
+
+Mover `gesture-engine.js` y el arbitraje de `command-controller.js` como módulos reutilizables. Adaptar el cliente al endpoint de movimientos existente en CONTROL sin duplicar contratos. Añadir selector exclusivo de fuente (joystick/CV), exigir rearme al cambiar y no habilitar ambas fuentes a la vez. La integración física requiere un watchdog independiente y queda fuera de esta práctica.
+
+## Estado de validación
+
+Se comprobó localmente que la cámara puede abrir y que MediaPipe carga y detecta una mano con landmarks. La detección simultánea de ambas manos aún debe confirmarse presentándolas juntas frente a la cámara. No se han enviado movimientos REST ni se ha comprobado un evento `movement` en esta versión.

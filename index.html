@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111827" />
+    <meta name="description" content="Laboratorio local de reconocimiento de manos para la práctica IoT 5.1." />
+    <title>Práctica 5.1 · Visión por computadora IoT</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/responsive.css?v=6" />
+    <script type="importmap">
+      {
+        "imports": {
+          "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/+esm"
+        }
+      }
+    </script>
+    <script type="module" src="./js/bootstrap.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <main id="main" class="shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Laboratorio independiente · IoT</p>
+          <h1>Visión por computadora</h1>
+          <p class="lede">Detección local de ambas manos con MediaPipe. El video se procesa en este navegador y no se transmite.</p>
+        </div>
+        <div class="mode-pill"><span class="dot" aria-hidden="true"></span> MODO LOCAL · DESARMADO</div>
+      </header>
+
+      <section class="workspace" aria-label="Detector de manos">
+        <div class="camera-card">
+          <div class="card-heading">
+            <div><h2>Cámara</h2><p id="cameraStatus" class="muted" role="status" aria-live="polite">Cámara apagada</p></div>
+            <span id="modelStatus" class="status-chip">Modelo sin cargar</span>
+          </div>
+          <div class="camera-stage" id="cameraStage">
+            <video id="cameraVideo" autoplay playsinline muted aria-label="Vista de cámara reflejada"></video>
+            <canvas id="landmarkCanvas" aria-hidden="true"></canvas>
+            <div id="cameraPlaceholder" class="placeholder"><span aria-hidden="true">◎</span><p>Activa la cámara para ver las manos</p><small>El permiso se solicitará al pulsar Iniciar cámara.</small></div>
+          </div>
+          <div class="controls" aria-label="Controles de cámara">
+            <button id="startCamera" class="button button-primary" type="button">Iniciar cámara</button>
+            <button id="stopCamera" class="button" type="button" disabled>Cerrar cámara</button>
+            <button id="calibrate" class="button" type="button" disabled>Calibrar neutral</button>
+            <button id="invertHands" class="button" type="button" aria-pressed="false">Invertir manos</button>
+            <button id="connectWs" class="button" type="button">Conectar WSS</button>
+            <button id="armToggle" class="button button-arm" type="button" disabled>Armar REST</button>
+            <button id="stopAction" class="button button-stop" type="button" aria-label="Detener prioritariamente; solo envía REST cuando el control está armado">DETENER</button>
+          </div>
+          <p id="safetyNotice" class="notice">Modo local: no se envían comandos. Para control REST se requiere calibración y conexión WSS; arma el envío solo con el vehículo físico desconectado.</p>
+        </div>
+
+        <aside class="side-panel">
+          <section class="info-card tracking-card">
+            <h2>Seguimiento</h2>
+            <div class="hand-row"><span class="hand-icon" aria-hidden="true">←</span><div><strong>Mano izquierda</strong><p id="leftHandStatus" class="muted">No detectada</p></div></div>
+            <div class="hand-row"><span class="hand-icon" aria-hidden="true">→</span><div><strong>Mano derecha</strong><p id="rightHandStatus" class="muted">No detectada</p></div></div>
+            <div class="readout"><span>Manos detectadas</span><strong id="handCount">0 / 2</strong></div>
+            <div class="readout"><span>Gesto</span><strong id="gestureStatus">Esperando cámara</strong></div>
+            <div class="readout"><span>Comando solicitado</span><strong id="commandStatus">Ninguno</strong></div>
+          </section>
+          <section class="info-card movement-card">
+            <h2>Movimientos de las manos</h2>
+            <ul class="movement-list" aria-label="Gestos y acciones del vehículo">
+              <li><span class="movement-symbol">👍</span><strong>Avanzar</strong><small>Izquierda · pulgar arriba, dedos cerrados</small></li>
+              <li><span class="movement-symbol">👎</span><strong>Retroceder</strong><small>Izquierda · pulgar abajo, dedos cerrados</small></li>
+              <li><span class="movement-symbol">↖</span><strong>Avanzar + izquierda</strong><small>Izquierda · pulgar arriba + desplaza a la izquierda</small></li>
+              <li><span class="movement-symbol">↗</span><strong>Avanzar + derecha</strong><small>Izquierda · pulgar arriba + desplaza a la derecha</small></li>
+              <li><span class="movement-symbol">↙</span><strong>Retroceder + izquierda</strong><small>Izquierda · pulgar abajo + desplaza a la izquierda</small></li>
+              <li><span class="movement-symbol">↘</span><strong>Retroceder + derecha</strong><small>Izquierda · pulgar abajo + desplaza a la derecha</small></li>
+              <li><span class="movement-symbol">▲</span><strong>Subir horquillas</strong><small>Derecha · solo índice extendido</small></li>
+              <li><span class="movement-symbol">▼</span><strong>Bajar horquillas</strong><small>Derecha · índice y medio</small></li>
+              <li><span class="movement-symbol">👍</span><strong>Luces</strong><small>Derecha · pulgar arriba</small></li>
+              <li><span class="movement-symbol movement-stop">✋</span><strong>Detener</strong><small>Cualquier mano · palma abierta (también botón DETENER)</small></li>
+            </ul>
+          </section>
+          <section class="info-card services-card">
+            <h2>Servicios</h2>
+            <div class="readout"><span>API AWS</span><strong id="apiStatus" class="service-unknown">Sin probar</strong></div>
+            <div class="readout"><span>WSS</span><strong id="wsStatus" class="service-unknown">Sin conectar</strong></div>
+            <div class="readout"><span>RDS</span><strong id="rdsStatus" class="service-unknown">Sin verificar</strong></div>
+            <div class="readout"><span>HTTP</span><strong id="httpStatus">Sin solicitud</strong></div>
+            <div class="readout"><span>Último evento WSS</span><strong id="lastEvent">Sin eventos</strong></div>
+            <p class="small-note">REST usa solo POST /vehicles/1/movements. RDS no se consulta porque no forma parte del endpoint elegido.</p>
+          </section>
+          <section class="info-card log-card">
+            <h2>Consola de actividad</h2>
+            <ol id="activityLog" class="activity-log" aria-label="Registro de actividad" aria-live="polite"></ol>
+          </section>
+        </aside>
+      </section>
+      <footer>Práctica 5.1 · Visión por computadora para IoT · Procesamiento en el dispositivo</footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,532 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  height: 100dvh;
+}
+
+.shell {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 14px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  overflow: hidden;
+}
+
+.page-header {
+  min-height: 0;
+  margin: 0;
+  align-items: center;
+}
+
+.page-header h1 {
+  font-size: clamp(1.35rem, 2.2vw, 2.1rem);
+}
+
+.page-header .lede {
+  display: none;
+}
+
+.workspace {
+  min-height: 0;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  gap: 12px;
+  overflow: hidden;
+}
+
+.camera-card {
+  min-height: 0;
+  padding: 12px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) max-content;
+  gap: 6px;
+}
+
+.card-heading {
+  min-height: 0;
+  margin: 0;
+}
+
+.camera-stage {
+  min-height: 0;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.controls {
+  min-height: max-content;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.controls .button {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 6px;
+  font-size: 0.65rem;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.controls .button-stop {
+  margin-left: 0;
+}
+
+.notice {
+  display: none;
+}
+
+.side-panel {
+  min-height: 0;
+  grid-template-rows: minmax(124px, 0.45fr) minmax(0, 0.87fr) minmax(52px, 0.18fr);
+  gap: 8px;
+  overflow: hidden;
+}
+
+.side-panel > .info-card {
+  min-height: 0;
+  padding: 10px 12px;
+  overflow: hidden;
+}
+
+.side-panel .info-card h2 {
+  margin: 0 0 5px;
+  font-size: 0.88rem;
+}
+
+.tracking-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  column-gap: 8px;
+}
+
+.tracking-card h2,
+.tracking-card .readout {
+  grid-column: 1 / -1;
+}
+
+.tracking-card .readout:has(#handCount) {
+  display: none;
+}
+
+.tracking-card .readout {
+  padding: 2px 0;
+  font-size: 0.66rem;
+}
+
+.tracking-card .hand-row {
+  padding: 2px 0;
+}
+
+.hand-row {
+  gap: 8px;
+  padding: 5px 0;
+}
+
+.hand-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.hand-row strong,
+.hand-row p {
+  font-size: 0.72rem;
+}
+
+.readout {
+  gap: 6px;
+  padding: 5px 0;
+  font-size: 0.72rem;
+}
+
+.readout strong {
+  font-size: 0.7rem;
+}
+
+.movement-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.movement-list {
+  min-height: 0;
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.movement-list li {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 20px minmax(105px, 0.9fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 1px solid #28384e;
+  border-radius: 6px;
+  background: #111b2c;
+  overflow: hidden;
+}
+
+.movement-symbol {
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+
+.movement-stop {
+  color: var(--danger);
+}
+
+.movement-list strong,
+.movement-list small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.movement-list strong {
+  color: var(--text);
+  font-size: 0.67rem;
+}
+
+.movement-list small {
+  color: var(--muted);
+  font-size: 0.62rem;
+}
+
+.services-card .readout {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0;
+  font-size: 0.64rem;
+}
+
+.services-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.services-card h2 {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  font-size: 0.7rem !important;
+}
+
+.services-card .readout:has(#httpStatus),
+.services-card .readout:has(#lastEvent),
+.services-card .readout:has(#rdsStatus) {
+  display: none;
+}
+
+.services-card .small-note {
+  display: none;
+}
+
+.log-card,
+.legend,
+footer {
+  display: none !important;
+}
+
+@media (max-width: 850px) {
+  .shell {
+    padding: 9px;
+    gap: 8px;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 34vw);
+    gap: 8px;
+  }
+
+  .controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .page-header .lede {
+    display: none;
+  }
+
+  .controls .button {
+    min-height: 32px;
+    font-size: 0.7rem;
+    padding: 5px 7px;
+  }
+
+  .tracking-card .readout:has(#handCount) {
+    display: none;
+  }
+
+  .movement-list li {
+    grid-template-columns: 18px minmax(82px, 0.9fr) minmax(0, 1.2fr);
+    gap: 3px;
+    padding-inline: 3px;
+  }
+
+  .movement-list strong {
+    font-size: 0.62rem;
+  }
+
+  .movement-list small {
+    font-size: 0.57rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .shell {
+    padding: 6px;
+    gap: 5px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .page-header {
+    gap: 5px;
+  }
+
+  .page-header h1 {
+    font-size: clamp(1rem, 4vw, 1.35rem);
+  }
+
+  .eyebrow {
+    margin-bottom: 2px;
+    font-size: 0.55rem;
+  }
+
+  .mode-pill {
+    padding: 5px 7px;
+    font-size: 0.55rem;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(175px, 42fr) minmax(0, 58fr);
+    gap: 6px;
+  }
+
+  .camera-card {
+    padding: 7px;
+    grid-template-rows: auto minmax(0, 1fr) max-content;
+    gap: 5px;
+  }
+
+  .card-heading h2 {
+    margin: 0;
+    font-size: 0.78rem;
+  }
+
+  .card-heading .muted {
+    font-size: 0.65rem;
+  }
+
+  .status-chip {
+    padding: 4px 6px;
+    font-size: 0.56rem;
+  }
+
+  .notice {
+    display: none;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .controls .button {
+    min-width: 0;
+    min-height: 28px;
+    padding: 3px 4px;
+    font-size: 0.59rem;
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+
+  .button-stop {
+    margin-left: 0;
+  }
+
+  .side-panel {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+
+  .tracking-card {
+    display: block;
+  }
+
+  .side-panel > .info-card {
+    padding: 7px;
+    border-radius: 12px;
+  }
+
+  .side-panel .info-card h2 {
+    font-size: 0.72rem;
+    margin-bottom: 3px;
+  }
+
+  .hand-row {
+    gap: 5px;
+    padding: 4px 0;
+  }
+
+  .hand-icon {
+    width: 23px;
+    height: 23px;
+    font-size: 0.8rem;
+  }
+
+  .hand-row strong,
+  .hand-row p {
+    font-size: 0.59rem;
+  }
+
+  .readout {
+    padding: 4px 0;
+    font-size: 0.6rem;
+  }
+
+  .readout strong {
+    font-size: 0.58rem;
+  }
+
+  .movement-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .movement-list li {
+    grid-template-columns: 15px minmax(0, 1fr);
+    grid-template-rows: min-content min-content;
+    align-content: center;
+    gap: 1px 3px;
+    padding: 2px 3px;
+  }
+
+  .movement-symbol {
+    grid-row: 1 / span 2;
+    font-size: 0.76rem;
+  }
+
+  .movement-list strong {
+    font-size: 0.55rem;
+  }
+
+  .movement-list small {
+    grid-column: 2;
+    font-size: 0.48rem;
+  }
+
+  .services-card {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 7px !important;
+  }
+
+  .services-card h2,
+  .services-card .readout:has(#rdsStatus),
+  .services-card .readout:has(#httpStatus),
+  .services-card .readout:has(#lastEvent) {
+    display: none;
+  }
+
+  .services-card .readout {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    padding: 1px 0;
+    font-size: 0.55rem;
+  }
+
+  .services-card .readout strong {
+    max-width: 60%;
+    font-size: 0.54rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .workspace {
+    grid-template-rows: minmax(160px, 40fr) minmax(0, 60fr);
+  }
+
+  .controls .button {
+    font-size: 0.54rem;
+  }
+
+  .side-panel {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  }
+
+  .movement-list strong {
+    font-size: 0.51rem;
+  }
+
+  .movement-list small {
+    font-size: 0.45rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .shell {
+    padding-block: 5px;
+    gap: 5px;
+  }
+
+  .page-header .lede,
+  .notice {
+    display: none;
+  }
+
+  .controls .button {
+    min-height: 28px;
+    padding-block: 3px;
+  }
+
+  .side-panel > .info-card {
+    padding-block: 6px;
+  }
+
+  .movement-list strong {
+    font-size: 0.58rem;
+  }
+
+  .movement-list small {
+    font-size: 0.53rem;
+  }
+}

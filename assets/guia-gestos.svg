@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Guía visual de gestos para la carretilla IoT</title>
+  <desc id="desc">Pulgar arriba o abajo con la mano izquierda mueve la carretilla. La derecha controla horquillas y luces. Una palma abierta detiene la carretilla.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101b2c"/>
+      <stop offset="1" stop-color="#0b1120"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6 Z" fill="#77e0c3"/>
+    </marker>
+    <style>
+      text{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#eef4ff}
+      .muted{fill:#a8b6cc}.title{font-size:42px;font-weight:800}.subtitle{font-size:21px}
+      .panelTitle{font-size:25px;font-weight:800}.itemTitle{font-size:19px;font-weight:750}
+      .itemText{font-size:15px;fill:#a8b6cc}.symbol{font-size:33px;font-weight:900;fill:#77e0c3}
+      .card{fill:#172338;stroke:#31435e;stroke-width:2}.panel{fill:#121d30;stroke:#2b3b55;stroke-width:2}
+    </style>
+  </defs>
+  <rect width="1400" height="1040" rx="30" fill="url(#bg)"/>
+  <text x="54" y="74" class="title">Guía visual de gestos · Carretilla IoT</text>
+  <text x="56" y="112" class="subtitle muted">Primero inicia la cámara y calibra las dos manos en posición neutral.</text>
+
+  <rect x="48" y="145" width="820" height="700" rx="24" class="panel"/>
+  <text x="78" y="194" class="panelTitle">← MANO IZQUIERDA · DIRECCIÓN Y AVANCE</text>
+  <text x="80" y="226" class="itemText">Pulgar arriba/abajo; dedos cerrados. Para diagonales, desplaza la palma.</text>
+
+  <g transform="translate(80 250)">
+    <rect width="360" height="112" rx="15" class="card"/>
+    <text x="22" y="61" class="symbol">👍</text>
+    <text x="76" y="45" class="itemTitle">Pulgar arriba</text>
+    <text x="76" y="75" class="itemText">AVANZAR</text>
+  </g>
+  <g transform="translate(466 250)">
+    <rect width="360" height="112" rx="15" class="card"/>
+    <text x="22" y="61" class="symbol">👎</text>
+    <text x="76" y="45" class="itemTitle">Pulgar abajo</text>
+    <text x="76" y="75" class="itemText">RETROCEDER</text>
+  </g>
+  <text x="82" y="405" class="itemTitle">Diagonales: pulgar arriba/abajo + desplaza la palma:</text>
+  <g transform="translate(80 425)">
+    <rect width="360" height="92" rx="14" class="card"/>
+    <text x="18" y="57" class="symbol">↖</text>
+    <text x="70" y="39" class="itemTitle">Pulgar arriba + izquierda</text>
+    <text x="70" y="66" class="itemText">AVANZAR + IZQUIERDA</text>
+  </g>
+  <g transform="translate(466 425)">
+    <rect width="360" height="92" rx="14" class="card"/>
+    <text x="18" y="57" class="symbol">↗</text>
+    <text x="70" y="39" class="itemTitle">Pulgar arriba + derecha</text>
+    <text x="70" y="66" class="itemText">AVANZAR + DERECHA</text>
+  </g>
+  <g transform="translate(80 535)">
+    <rect width="360" height="92" rx="14" class="card"/>
+    <text x="18" y="57" class="symbol">↙</text>
+    <text x="70" y="39" class="itemTitle">Pulgar abajo + izquierda</text>
+    <text x="70" y="66" class="itemText">RETROCEDER + IZQUIERDA</text>
+  </g>
+  <g transform="translate(466 535)">
+    <rect width="360" height="92" rx="14" class="card"/>
+    <text x="18" y="57" class="symbol">↘</text>
+    <text x="70" y="39" class="itemTitle">Pulgar abajo + derecha</text>
+    <text x="70" y="66" class="itemText">RETROCEDER + DERECHA</text>
+  </g>
+
+  <rect x="892" y="145" width="460" height="700" rx="24" class="panel"/>
+  <text x="922" y="194" class="panelTitle">→ MANO DERECHA</text>
+  <text x="924" y="226" class="itemText">Dedos para horquillas y luces:</text>
+
+  <g transform="translate(920 250)">
+    <rect width="404" height="145" rx="16" class="card"/>
+    <text x="24" y="72" font-size="50">☝️</text>
+    <text x="102" y="52" class="itemTitle">Solo índice arriba</text>
+    <text x="102" y="82" class="itemText">SUBIR HORQUILLAS</text>
+    <text x="102" y="111" class="itemText">Pulgar y otros dedos cerrados</text>
+  </g>
+  <g transform="translate(920 414)">
+    <rect width="404" height="145" rx="16" class="card"/>
+    <text x="24" y="72" font-size="50">✌️</text>
+    <text x="102" y="52" class="itemTitle">Índice + medio arriba</text>
+    <text x="102" y="82" class="itemText">BAJAR HORQUILLAS</text>
+    <text x="102" y="111" class="itemText">Anular y meñique cerrados</text>
+  </g>
+  <g transform="translate(920 578)">
+    <rect width="404" height="145" rx="16" class="card"/>
+    <text x="24" y="78" font-size="50">👍</text>
+    <text x="102" y="52" class="itemTitle">Pulgar hacia arriba</text>
+    <text x="102" y="82" class="itemText">ENCENDER / ALTERNAR LUCES</text>
+    <text x="102" y="111" class="itemText">Cierra los otros cuatro dedos</text>
+  </g>
+
+  <rect x="48" y="875" width="1304" height="112" rx="22" fill="#351f2a" stroke="#9a4149" stroke-width="2"/>
+  <text x="78" y="927" font-size="36" fill="#ff818a">✊</text>
+  <text x="138" y="919" class="panelTitle">✋ DETENER</text>
+  <text x="138" y="954" class="itemText">Abre por completo cualquier mano, o pulsa el botón rojo DETENER.</text>
+  <text x="760" y="927" class="itemText">Prueba primero en modo local: solo muestra el gesto.</text>
+  <text x="760" y="954" class="itemText">El envío al vehículo requiere armar REST por separado.</text>
+</svg>
