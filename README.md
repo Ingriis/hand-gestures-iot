@@ -8,7 +8,6 @@ La interfaz usa un tema visual futurista de centro de mando, con estados de alto
 
 - GitHub: [Ingriis/hand-gestures-iot](https://github.com/Ingriis/hand-gestures-iot)
 - GitHub Pages: [https://ingriis.github.io/hand-gestures-iot/](https://ingriis.github.io/hand-gestures-iot/).
-- Informe PDF: [`output/pdf/Informe-Practica-5.1.pdf`](output/pdf/Informe-Practica-5.1.pdf) (institución y grupo se dejan para completar).
 
 ## Ejecutar localmente
 
@@ -45,14 +44,13 @@ tests/api-client.test.js
 tests/ws-client.test.js
 scripts/live-contract-check.mjs
 scripts/generate-report.py
-output/pdf/Informe-Practica-5.1.pdf
 ```
 
 Ejecuta las pruebas de reconocimiento con `npm test` (Node.js 18 o posterior).
 
 Para comprobar el backend real con la unidad **físicamente desconectada**, ejecuta `node scripts/live-contract-check.mjs --confirm-vehicle-disconnected`. El script valida primero el `initial_state` WSS y se detiene sin enviar si no recibe `conectado=false`; después coteja REST con el evento WSS de cada ID habilitado.
 
-Para regenerar el informe PDF con los resultados documentados, ejecuta `python scripts/generate-report.py` (requiere ReportLab).
+Para generar localmente el informe PDF con los resultados documentados, ejecuta `python scripts/generate-report.py` (requiere ReportLab). El archivo se guarda en `output/pdf/`, carpeta ignorada por Git; sube el PDF a la plataforma de la asignación.
 
 MediaPipe Tasks Vision está fijado en **1.2.3**; WASM usa la misma versión y el modelo oficial `hand_landmarker/hand_landmarker/float16/1`. El detector corre en modo `VIDEO`, `numHands: 2`, con inferencia limitada a 24 FPS. El Canvas dibuja las conexiones y los 21 puntos; video y Canvas se reflejan juntos. La orientación de entrada se configura para la cámara observada y la lateralidad de dos manos se asigna por su posición horizontal. El botón **Invertir manos** permite corregir una cámara que entregue la imagen con la orientación contraria; al cambiarlo se borra la calibración.
 
@@ -98,4 +96,4 @@ Mover `gesture-engine.js` y el arbitraje de `command-controller.js` como módulo
 
 ## Estado de validación
 
-Consulta [la matriz de pruebas y evidencias](docs/resultados-pruebas.md) y el [informe PDF](output/pdf/Informe-Practica-5.1.pdf). Las 19 pruebas automatizadas verifican el motor de gestos, el cliente REST con respuestas simuladas, el filtrado WSS y el arbitraje seguro. Los contratos reales REST/WSS se probaron con el vehículo físicamente desconectado; faltan las capturas de la cámara real, los landmarks y la vista móvil.
+Consulta [la matriz de pruebas y evidencias](docs/resultados-pruebas.md). Las 19 pruebas automatizadas verifican el motor de gestos, el cliente REST con respuestas simuladas, el filtrado WSS y el arbitraje seguro. Los contratos reales REST/WSS se probaron con el vehículo físicamente desconectado; faltan las capturas de la cámara real, los landmarks y la vista móvil.

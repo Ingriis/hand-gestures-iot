@@ -72,4 +72,4 @@ El evento WSS confirma que el backend publicó un movimiento; no confirma ejecuc
 | GitHub Pages | Publicado, HTTP 200 verificado antes de estos cambios | https://ingriis.github.io/hand-gestures-iot/; volver a comprobar tras publicar la revisión actual |
 | Vercel | Fuera del despliegue elegido | El README y la conversación usan GitHub Pages; no hay despliegue Vercel registrado |
 | CORS del origen publicado | Por confirmar | Revisar con el backend si el origen de GitHub Pages está autorizado |
-| PDF institucional y conclusiones | Pendiente de cámara/evidencia visual | Se preparará con espacios para institución y grupo; añadir capturas de cámara y vista móvil tras verificación manual |
+| Informe PDF para la asignación | Generado localmente, fuera del repositorio | Completar las evidencias de cámara/móvil y cargarlo en la plataforma de la asignación |
