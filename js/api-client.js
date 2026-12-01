@@ -12,7 +12,6 @@ export const API_CONTRACT = Object.freeze({
 
 const ENABLED_COMMAND_IDS = new Set([
   CONFIG.commands.ADVANCE,
-  CONFIG.commands.REVERSE,
   CONFIG.commands.RAISE_FORKS,
   CONFIG.commands.LOWER_FORKS,
   CONFIG.commands.LIGHTS,

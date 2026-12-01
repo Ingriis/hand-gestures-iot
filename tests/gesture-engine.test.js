@@ -27,9 +27,11 @@ function hand(side, { thumb = "closed", fingers = [] } = {}) {
   return { side, landmarks: points };
 }
 
-test("la mano izquierda controla avance y retroceso con pulgar", () => {
+test("la mano izquierda avanza y bloquea el retroceso recto inactivo", () => {
   assert.equal(getGestureCandidate([hand("left", { thumb: "up" })]).commandId, 1);
-  assert.equal(getGestureCandidate([hand("left", { thumb: "down" })]).commandId, 2);
+  const reverse = getGestureCandidate([hand("left", { thumb: "down" })]);
+  assert.equal(reverse.kind, "ambiguous");
+  assert.match(reverse.reason, /HTTP 409/);
 });
 
 test("las diagonales usan la combinación de ambas manos", () => {

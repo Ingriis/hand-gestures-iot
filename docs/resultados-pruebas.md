@@ -1,6 +1,6 @@
 # Matriz de pruebas y evidencias · Práctica 5.1
 
-Fecha de registro: 30 de noviembre de 2026. Proyecto: [hand-gestures-iot](https://github.com/Ingriis/hand-gestures-iot). Vehículo de referencia: `1`.
+Fecha de registro: 30 de noviembre de 2026 (hora local). Proyecto: [hand-gestures-iot](https://github.com/Ingriis/hand-gestures-iot). Vehículo de referencia: `1`.
 
 **Seguridad de la prueba:** las pruebas con el endpoint real solo deben realizarse con el vehículo físico desconectado. No se prueba ni se afirma ejecución física.
 
@@ -10,7 +10,8 @@ Comando: `npm test` · Node.js 24.13.1.
 
 | Caso | Resultado esperado | Resultado observado | Estado | Evidencia |
 | --- | --- | --- | --- | --- |
-| Pulgar izquierdo arriba/abajo | IDs 1 y 2 | Candidatos 1 y 2 | Aprobado | `npm test`, suite `gesture-engine.test.js` |
+| Pulgar izquierdo arriba | ID 1 | Candidato 1 | Aprobado | `npm test`, suite `gesture-engine.test.js` |
+| Pulgar izquierdo abajo aislado | No enviar el comando inactivo #2 | Candidato ambiguo; explica HTTP 409 observado | Aprobado | `npm test`, suite `gesture-engine.test.js` |
 | Cuatro combinaciones diagonales | IDs 13–16 usando ambas manos | Los cuatro IDs esperados | Aprobado | `npm test`, suite `gesture-engine.test.js` |
 | Horquillas solo con derecha | Índice = 5; índice + medio = 6 | IDs 5 y 6 | Aprobado | `npm test`, suite `gesture-engine.test.js` |
 | Luces con pulgar derecho arriba | ID 8 | ID 8 | Aprobado | `npm test`, suite `gesture-engine.test.js` |
@@ -26,11 +27,11 @@ Comando: `npm test` · Node.js 24.13.1.
 | Error HTTP simulado | Entrar en ERROR y no reintentar | Un POST, estado ERROR | Aprobado | `npm test`, suite `command-controller.test.js` |
 | REST endpoint y carga | POST al único endpoint con `command_id` | URL, método y cuerpo exactos | Aprobado | `npm test`, suite `api-client.test.js` |
 | REST HTTP no exitoso/JSON inválido | Error claro sin aceptar respuesta | 403 y JSON inválido rechazados | Aprobado | `npm test`, suite `api-client.test.js` |
-| Catálogo REST | Rechazar ID no habilitado antes de fetch | ID 3 no enviado | Aprobado | `npm test`, suite `api-client.test.js` |
+| Catálogo REST | Rechazar ID inactivo #2 y un ID fuera de catálogo antes de fetch | IDs 2 y 3 no enviados | Aprobado | `npm test`, suite `api-client.test.js` |
 | WSS por vehículo/tipo | Aceptar solo vehículo 1 y eventos soportados | Solo `initial_state`/`movement` del vehículo 1 | Aprobado | `npm test`, suite `ws-client.test.js` |
 | WSS JSON inválido | Ignorar y reportar error | No entrega evento | Aprobado | `npm test`, suite `ws-client.test.js` |
 
-Resultado acumulado: **19 aprobadas, 0 fallidas** (`npm test`, Node.js 24.13.1, 30/11/2026). Son pruebas locales con datos sintéticos y transporte simulado; no constituyen evidencia de reconocimiento con cámara ni de respuestas del backend.
+Resultado acumulado: **19 aprobadas, 0 fallidas** (`npm test`, Node.js 24.13.1, 30/11/2026). Estas pruebas usan datos sintéticos y transporte simulado; las respuestas reales se registran por separado abajo.
 
 ## Pruebas pendientes en navegador
 
@@ -44,20 +45,22 @@ Resultado acumulado: **19 aprobadas, 0 fallidas** (`npm test`, Node.js 24.13.1, 
 
 ## Pruebas REST/WSS reales
 
-Realizar únicamente con la unidad física desconectada. Antes de armar, confirmar que el WSS entrega `initial_state` para vehículo `1` con `conectado=false`. Por cada gesto, registrar `command_id`, respuesta HTTP y evento WSS externo `movement`; incluir hora, vehículo y origen cuando el backend los envíe.
+La comprobación se ejecutó el 1 de diciembre de 2026 UTC con confirmación de que la unidad física estaba desconectada. El `initial_state` WSS del vehículo `1` reportó `conectado=0`. Los POST aceptados obtuvieron HTTP 201 y evento WSS `movement` de origen `MANUAL`. En diagonales, el evento publica `codigo = command_id + 1`; se conservan ambos valores para que no se confundan. Los horarios de la tabla son UTC.
 
-| Gesto | ID esperado | HTTP observado | Evento WSS observado | Estado | Evidencia |
-| --- | ---: | --- | --- | --- | --- |
-| Avanzar | 1 | Pendiente | Pendiente | Pendiente | Pendiente |
-| Retroceder | 2 | Pendiente | Pendiente | Pendiente | Pendiente |
-| Avanzar + izquierda | 13 | Pendiente | Pendiente | Pendiente | Pendiente |
-| Avanzar + derecha | 14 | Pendiente | Pendiente | Pendiente | Pendiente |
-| Retroceder + izquierda | 15 | Pendiente | Pendiente | Pendiente | Pendiente |
-| Retroceder + derecha | 16 | Pendiente | Pendiente | Pendiente | Pendiente |
-| Subir horquillas | 5 | Pendiente | Pendiente | Pendiente | Pendiente |
-| Bajar horquillas | 6 | Pendiente | Pendiente | Pendiente | Pendiente | 
-| Luces | 8 | Pendiente | Pendiente | Pendiente | Pendiente |
-| DETENER | 9 | Pendiente | Pendiente | Pendiente | Pendiente |
+| Gesto / POST `command_id` | HTTP | Evento WSS (`id_comando`, `codigo`, nombre) | Hora UTC | Estado |
+| --- | ---: | --- | --- | --- |
+| Avanzar · 1 | 201 | (1, 1, `AVANZAR`) | 2026-12-01 05:29:31.357966 | Aprobado |
+| Retroceder recto · 2 | 409 · `El comando está inactivo` | Sin evento | — | Rechazado por backend; bloqueado en la app |
+| Avanzar + izquierda · 13 | 201 | (13, 14, `AVANZAR_IZQUIERDA`) | 2026-12-01 05:29:32.062148 | Aprobado |
+| Avanzar + derecha · 14 | 201 | (14, 15, `AVANZAR_DERECHA`) | 2026-12-01 05:29:32.202290 | Aprobado |
+| Retroceder + izquierda · 15 | 201 | (15, 16, `RETROCEDER_IZQUIERDA`) | 2026-12-01 05:29:32.342960 | Aprobado |
+| Retroceder + derecha · 16 | 201 | (16, 17, `RETROCEDER_DERECHA`) | 2026-12-01 05:29:32.440987 | Aprobado |
+| Subir horquillas · 5 | 201 | (5, 5, `SUBIR_HORQUILLAS`) | 2026-12-01 05:29:32.571920 | Aprobado |
+| Bajar horquillas · 6 | 201 | (6, 6, `BAJAR_HORQUILLAS`) | 2026-12-01 05:29:32.741002 | Aprobado |
+| Luces · 8 | 201 | (8, 8, `LUCES`) | 2026-12-01 05:29:32.891922 | Aprobado |
+| DETENER · 9 | 201 | (9, 9, `DETENER`) | 2026-12-01 05:29:33.059011 | Aprobado |
+
+Prueba adicional de STOP aislado: HTTP 201 y WSS `(id_comando=9, codigo=9, DETENER)`, `origin=MANUAL`, `2026-12-01T05:25:48.264144+00:00`. El estado WSS posterior quedó en ID 9 `DETENER`, `conectado=0`. La matriz valida aceptación y publicación del backend, no desplazamiento físico. El POST de #2 fue el único rechazado; la aplicación lo bloquea antes de enviar.
 
 El evento WSS confirma que el backend publicó un movimiento; no confirma ejecución física.
 
@@ -66,7 +69,7 @@ El evento WSS confirma que el backend publicó un movimiento; no confirma ejecuc
 | Elemento | Estado | Evidencia / acción |
 | --- | --- | --- |
 | Repositorio GitHub | Publicado | https://github.com/Ingriis/hand-gestures-iot |
-| GitHub Pages | URL visible, versión por verificar | Abrir https://ingriis.github.io/hand-gestures-iot/ y confirmar la última versión de controles con recarga forzada |
+| GitHub Pages | Publicado, HTTP 200 verificado antes de estos cambios | https://ingriis.github.io/hand-gestures-iot/; volver a comprobar tras publicar la revisión actual |
 | Vercel | Fuera del despliegue elegido | El README y la conversación usan GitHub Pages; no hay despliegue Vercel registrado |
 | CORS del origen publicado | Por confirmar | Revisar con el backend si el origen de GitHub Pages está autorizado |
-| PDF institucional y conclusiones | Pendiente | Añadir datos institucionales, capturas y resultados observados |
+| PDF institucional y conclusiones | Pendiente de cámara/evidencia visual | Se preparará con espacios para institución y grupo; añadir capturas de cámara y vista móvil tras verificación manual |

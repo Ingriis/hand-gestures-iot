@@ -30,9 +30,10 @@ test("REST informa respuestas HTTP no exitosas y JSON inválido", async () => {
   });
 });
 
-test("REST rechaza códigos que no pertenecen al catálogo integrado", async () => {
+test("REST rechaza RETROCEDER inactivo y códigos ajenos al catálogo antes de fetch", async () => {
   let called = false;
   await withFetch(async () => { called = true; return new Response("{}", { status: 200 }); }, async () => {
+    await assert.rejects(() => new ApiClient().sendMovement(2, new AbortController().signal), /catálogo activo/);
     await assert.rejects(() => new ApiClient().sendMovement(3, new AbortController().signal), /catálogo activo/);
     assert.equal(called, false);
   });

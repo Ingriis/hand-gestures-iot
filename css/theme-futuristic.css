@@ -248,6 +248,15 @@ body::before {
   filter: drop-shadow(0 0 7px #60f2dc99);
 }
 
+.movement-list li.movement-disabled {
+  opacity: 0.58;
+  border-style: dashed;
+}
+
+.movement-list li.movement-disabled small {
+  color: #ffbd79;
+}
+
 .movement-list strong {
   color: #f1f7ff;
 }

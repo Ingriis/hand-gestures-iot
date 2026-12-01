@@ -80,7 +80,7 @@ function leftHandCommand(landmarks) {
   const thumbPose = thumb && !index && !middle && !ring && !pinky;
   if (!thumbPose || !fingers.thumbDirection) return { kind: "neutral", gesture: "Neutral", source: "left" };
   if (fingers.thumbDirection === "up") return { kind: "command", commandId: CONFIG.commands.ADVANCE, gesture: "PULGAR ARRIBA · AVANZAR", source: "left" };
-  if (fingers.thumbDirection === "down") return { kind: "command", commandId: CONFIG.commands.REVERSE, gesture: "PULGAR ABAJO · RETROCEDER", source: "left" };
+  if (fingers.thumbDirection === "down") return { kind: "unsupported", commandId: CONFIG.commands.REVERSE, reason: "RETROCEDER recto está inactivo en la API (HTTP 409). Usa una diagonal hacia atrás.", gesture: "PULGAR ABAJO · RETROCESO RECTO NO DISPONIBLE", source: "left" };
   return { kind: "neutral", gesture: "Neutral", source: "left" };
 }
 
