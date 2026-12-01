@@ -248,7 +248,6 @@ async function startCamera() {
   try {
     await camera.start();
     ui.stage.classList.add("is-live");
-    ui.stage.style.aspectRatio = `${ui.video.videoWidth} / ${ui.video.videoHeight}`;
     ui.cameraStatus.textContent = "Cámara activa · procesamiento local";
     await tracker.initialize(setModelStatus);
     controller.startLocal();

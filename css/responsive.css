@@ -53,6 +53,7 @@ body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) max-content;
   gap: 6px;
+  overflow: visible;
 }
 
 .card-heading {
@@ -72,6 +73,8 @@ body {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
+  position: relative;
+  z-index: 3;
 }
 
 .controls .button {
