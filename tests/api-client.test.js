@@ -30,11 +30,15 @@ test("REST informa respuestas HTTP no exitosas y JSON inválido", async () => {
   });
 });
 
-test("REST rechaza RETROCEDER inactivo y códigos ajenos al catálogo antes de fetch", async () => {
-  let called = false;
-  await withFetch(async () => { called = true; return new Response("{}", { status: 200 }); }, async () => {
-    await assert.rejects(() => new ApiClient().sendMovement(2, new AbortController().signal), /catálogo activo/);
+test("REST permite RETROCEDER y rechaza códigos ajenos al catálogo antes de fetch", async () => {
+  let calls = 0;
+  await withFetch(async (_url, options) => {
+    calls += 1;
+    assert.deepEqual(JSON.parse(options.body), { command_id: 2 });
+    return new Response("{}", { status: 200 });
+  }, async () => {
+    await new ApiClient().sendMovement(2, new AbortController().signal);
     await assert.rejects(() => new ApiClient().sendMovement(3, new AbortController().signal), /catálogo activo/);
-    assert.equal(called, false);
+    assert.equal(calls, 1);
   });
 });

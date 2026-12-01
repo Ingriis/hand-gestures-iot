@@ -67,7 +67,7 @@ story += [safe, para("Diseno e implementacion", "SectionX"),
           para("La interfaz estilo centro de mando se adapta al viewport y bloquea el scroll de pagina. WSS se conecta automaticamente en modo escucha. REST inicia desarmado y requiere calibracion, WSS abierto y estado inicial conectado=false. La perdida o ambiguedad sostenida provoca parada y desarme; DETENER + CERRAR agrupa la parada local y el cierre de camara."),
           para("Mapa de gestos", "SubX")]
 gestures = [[para("Mano / postura", "HeadX"), para("Accion", "HeadX"), para("ID", "HeadX")]]
-for row in [("Izquierda: pulgar arriba", "AVANZAR", "1"), ("Izquierda: pulgar abajo aislado", "No se envia; backend HTTP 409", "2 deshabilitado"),
+for row in [("Izquierda: pulgar arriba", "AVANZAR", "1"), ("Izquierda: pulgar abajo", "RETROCEDER", "2"),
             ("Izquierda arriba + derecha indice", "AVANZAR_IZQUIERDA", "13"), ("Izquierda arriba + derecha indice y medio", "AVANZAR_DERECHA", "14"),
             ("Izquierda abajo + derecha indice", "RETROCEDER_IZQUIERDA", "15"), ("Izquierda abajo + derecha indice y medio", "RETROCEDER_DERECHA", "16"),
             ("Derecha indice / indice+medio / pulgar arriba", "Subir / bajar horquillas / luces", "5 / 6 / 8"), ("Palma abierta, ambos punos o boton", "DETENER prioritario", "9")]:
@@ -76,7 +76,7 @@ story += [table(gestures, [92*mm, 130*mm, 25*mm]), PageBreak(),
           para("Pruebas de contrato REST y WSS", "TitleX"),
           para("Sesion real del 1 de diciembre de 2026 UTC, con confirmacion de unidad desconectada. initial_state del vehiculo 1 reporto conectado=0. Las solicitudes aceptadas respondieron HTTP 201 y generaron evento movement, origin=MANUAL. Horarios UTC.")]
 contracts = [[para("POST command_id", "HeadX"), para("HTTP", "HeadX"), para("Evento WSS: id_comando / codigo / comando", "HeadX"), para("Hora UTC", "HeadX"), para("Resultado", "HeadX")]]
-data = [("1 - Avanzar","201","1 / 1 / AVANZAR","05:29:31.357966","Aprobado"), ("2 - Retroceder recto","409","Sin evento: comando inactivo","-","Bloqueado en la app"),
+data = [("1 - Avanzar","201","1 / 1 / AVANZAR","05:29:31.357966","Aprobado"), ("2 - Retroceder recto","409 (previo)","Sin evento (prueba previa)","-","Pendiente: usuaria confirma activacion"),
         ("13 - Avanzar + izquierda","201","13 / 14 / AVANZAR_IZQUIERDA","05:29:32.062148","Aprobado"), ("14 - Avanzar + derecha","201","14 / 15 / AVANZAR_DERECHA","05:29:32.202290","Aprobado"),
         ("15 - Retroceder + izquierda","201","15 / 16 / RETROCEDER_IZQUIERDA","05:29:32.342960","Aprobado"), ("16 - Retroceder + derecha","201","16 / 17 / RETROCEDER_DERECHA","05:29:32.440987","Aprobado"),
         ("5 - Subir horquillas","201","5 / 5 / SUBIR_HORQUILLAS","05:29:32.571920","Aprobado"), ("6 - Bajar horquillas","201","6 / 6 / BAJAR_HORQUILLAS","05:29:32.741002","Aprobado"),
@@ -85,19 +85,19 @@ contracts += [[para(x,"CellX") for x in row] for row in data]
 ct = table(contracts, [45*mm, 14*mm, 96*mm, 34*mm, 58*mm])
 ct.setStyle(TableStyle([("BACKGROUND",(0,1),(-1,1),GREEN),("BACKGROUND",(0,2),(-1,2),AMBER),("BACKGROUND",(0,3),(-1,-1),GREEN)]))
 story += [ct, para("Hallazgos", "SubX"),
-          para("El backend publica en diagonales codigo = command_id + 1 (ejemplo: POST 13 produce codigo 14). El #2 fue rechazado con HTTP 409, detalle El comando está inactivo; se bloqueo en la interfaz y cliente. Las diagonales #15 y #16 si fueron aceptadas."),
+          para("En una comprobacion anterior, el #2 fue rechazado con HTTP 409. La usuaria informa que el comando ya fue activado; por eso vuelve a estar habilitado en la aplicacion y queda pendiente de una nueva comprobacion REST/WSS. El backend publica en diagonales codigo = command_id + 1 (ejemplo: POST 13 produce codigo 14); #15 y #16 si fueron aceptados en la prueba previa."),
           para("Prueba independiente STOP: HTTP 201; evento id_comando=9, codigo=9, DETENER, origin=MANUAL, 2026-12-01T05:25:48.264144+00:00. El estado posterior mantuvo DETENER y conectado=0. HTTP 201 y WSS acreditan aceptacion/publicacion del backend, no accion fisica.", "BodyX"), PageBreak(),
           para("Validacion y conclusiones", "TitleX"), para("Calidad automatizada", "SectionX"),
           para("19 pruebas aprobadas, 0 fallidas (Node.js 24.13.1). Cubren gestos sinteticos, diagonales, STOP prioritario, perdida de seguimiento, arbitraje, REST simulado, errores HTTP y filtrado WSS." )]
 quality = [[para("Verificacion","HeadX"),para("Resultado","HeadX"),para("Alcance","HeadX")],
            [para("Pruebas automatizadas","CellX"),para("19 aprobadas","CellX"),para("Datos sintéticos y REST/WSS simulado","CellX")],
-           [para("Contratos REST/WSS reales","CellX"),para("9 aceptados; #2 rechazado","CellX"),para("Vehiculo 1, conectado=0; sin ejecucion fisica","CellX")],
+           [para("Contratos REST/WSS reales","CellX"),para("9 aceptados; #2 pendiente de repetir","CellX"),para("#2 dio 409 antes de activacion; conectado=0 en prueba previa","CellX")],
            [para("GitHub Pages","CellX"),para("HTTP 200 verificado en revision anterior","CellX"),para("Revalidar despues de publicar esta revision","CellX")],
            [para("Camara, manos y landmarks reales","CellX"),para("Pendiente de prueba manual","CellX"),para("Captura necesaria: 2/2 manos y 21 puntos por mano","CellX")],
            [para("Vista movil, permisos y teclado","CellX"),para("Pendiente de inspeccion","CellX"),para("Anexar capturas/resultados","CellX")],
            [para("CORS desde GitHub Pages","CellX"),para("Pendiente","CellX"),para("Probar desde HTTPS con unidad desconectada","CellX")]]
 story += [table(quality,[53*mm,62*mm,133*mm]), para("Conclusiones", "SectionX"),
-          para("Se implemento deteccion local y se validaron los contratos permitidos REST/WSS. El rechazo HTTP 409 llevo a deshabilitar el retroceso recto, manteniendo las diagonales. Las pruebas automatizadas cubren los casos de arbitraje principales. Para cerrar la entrega faltan las pruebas visuales con camara real, viewport movil y capturas de la version publicada."),
+          para("Se implemento deteccion local y se validaron los contratos permitidos REST/WSS. Tras una respuesta HTTP 409 anterior, la usuaria confirma que el retroceso recto esta activo; la interfaz y el cliente vuelven a permitirlo y la revalidacion queda pendiente. Las pruebas automatizadas cubren los casos de arbitraje principales. Para cerrar la entrega faltan pruebas visuales con camara real, viewport movil y capturas de la version publicada."),
           para("Evidencias por agregar", "SubX")]
 evidence=[[para("Evidencia","HeadX"),para("Archivo / resultado","HeadX"),para("Estado","HeadX")]]
 for label in ["Camara: ambas manos y 21 landmarks por mano","Gestos basicos y mecanismos detectados","Pantalla movil sin scroll y controles visibles","Permiso de camara, teclado y foco"]:

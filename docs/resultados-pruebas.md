@@ -10,8 +10,7 @@ Comando: `npm test` · Node.js 24.13.1.
 
 | Caso | Resultado esperado | Resultado observado | Estado | Evidencia |
 | --- | --- | --- | --- | --- |
-| Pulgar izquierdo arriba | ID 1 | Candidato 1 | Aprobado | `npm test`, suite `gesture-engine.test.js` |
-| Pulgar izquierdo abajo aislado | No enviar el comando inactivo #2 | Candidato ambiguo; explica HTTP 409 observado | Aprobado | `npm test`, suite `gesture-engine.test.js` |
+| Pulgar izquierdo arriba/abajo | IDs 1 y 2 | Candidatos 1 y 2 | Aprobado | `npm test`, suite `gesture-engine.test.js` |
 | Cuatro combinaciones diagonales | IDs 13–16 usando ambas manos | Los cuatro IDs esperados | Aprobado | `npm test`, suite `gesture-engine.test.js` |
 | Horquillas solo con derecha | Índice = 5; índice + medio = 6 | IDs 5 y 6 | Aprobado | `npm test`, suite `gesture-engine.test.js` |
 | Luces con pulgar derecho arriba | ID 8 | ID 8 | Aprobado | `npm test`, suite `gesture-engine.test.js` |
@@ -27,7 +26,7 @@ Comando: `npm test` · Node.js 24.13.1.
 | Error HTTP simulado | Entrar en ERROR y no reintentar | Un POST, estado ERROR | Aprobado | `npm test`, suite `command-controller.test.js` |
 | REST endpoint y carga | POST al único endpoint con `command_id` | URL, método y cuerpo exactos | Aprobado | `npm test`, suite `api-client.test.js` |
 | REST HTTP no exitoso/JSON inválido | Error claro sin aceptar respuesta | 403 y JSON inválido rechazados | Aprobado | `npm test`, suite `api-client.test.js` |
-| Catálogo REST | Rechazar ID inactivo #2 y un ID fuera de catálogo antes de fetch | IDs 2 y 3 no enviados | Aprobado | `npm test`, suite `api-client.test.js` |
+| Catálogo REST | Permitir IDs habilitados y rechazar ID fuera de catálogo | ID 2 enviado; ID 3 rechazado antes de fetch | Aprobado | `npm test`, suite `api-client.test.js` |
 | WSS por vehículo/tipo | Aceptar solo vehículo 1 y eventos soportados | Solo `initial_state`/`movement` del vehículo 1 | Aprobado | `npm test`, suite `ws-client.test.js` |
 | WSS JSON inválido | Ignorar y reportar error | No entrega evento | Aprobado | `npm test`, suite `ws-client.test.js` |
 
@@ -45,12 +44,12 @@ Resultado acumulado: **19 aprobadas, 0 fallidas** (`npm test`, Node.js 24.13.1, 
 
 ## Pruebas REST/WSS reales
 
-La comprobación se ejecutó el 1 de diciembre de 2026 UTC con confirmación de que la unidad física estaba desconectada. El `initial_state` WSS del vehículo `1` reportó `conectado=0`. Los POST aceptados obtuvieron HTTP 201 y evento WSS `movement` de origen `MANUAL`. En diagonales, el evento publica `codigo = command_id + 1`; se conservan ambos valores para que no se confundan. Los horarios de la tabla son UTC.
+La comprobación anterior se ejecutó con la unidad física desconectada. El `initial_state` WSS del vehículo `1` reportó `conectado=0`. Los POST aceptados obtuvieron HTTP 201 y evento WSS `movement` de origen `MANUAL`. En diagonales, el evento publica `codigo = command_id + 1`; se conservan ambos valores para que no se confundan. La prueba de `command_id: 2` fue anterior a la activación reportada por la usuaria; esa fila queda pendiente de repetición.
 
 | Gesto / POST `command_id` | HTTP | Evento WSS (`id_comando`, `codigo`, nombre) | Hora UTC | Estado |
 | --- | ---: | --- | --- | --- |
 | Avanzar · 1 | 201 | (1, 1, `AVANZAR`) | 2026-12-01 05:29:31.357966 | Aprobado |
-| Retroceder recto · 2 | 409 · `El comando está inactivo` | Sin evento | — | Rechazado por backend; bloqueado en la app |
+| Retroceder recto · 2 | Prueba previa: 409 · `El comando está inactivo` | Prueba previa: sin evento | Pendiente | Usuaria confirma activación; repetir POST/WSS |
 | Avanzar + izquierda · 13 | 201 | (13, 14, `AVANZAR_IZQUIERDA`) | 2026-12-01 05:29:32.062148 | Aprobado |
 | Avanzar + derecha · 14 | 201 | (14, 15, `AVANZAR_DERECHA`) | 2026-12-01 05:29:32.202290 | Aprobado |
 | Retroceder + izquierda · 15 | 201 | (15, 16, `RETROCEDER_IZQUIERDA`) | 2026-12-01 05:29:32.342960 | Aprobado |
@@ -60,7 +59,7 @@ La comprobación se ejecutó el 1 de diciembre de 2026 UTC con confirmación de 
 | Luces · 8 | 201 | (8, 8, `LUCES`) | 2026-12-01 05:29:32.891922 | Aprobado |
 | DETENER · 9 | 201 | (9, 9, `DETENER`) | 2026-12-01 05:29:33.059011 | Aprobado |
 
-Prueba adicional de STOP aislado: HTTP 201 y WSS `(id_comando=9, codigo=9, DETENER)`, `origin=MANUAL`, `2026-12-01T05:25:48.264144+00:00`. El estado WSS posterior quedó en ID 9 `DETENER`, `conectado=0`. La matriz valida aceptación y publicación del backend, no desplazamiento físico. El POST de #2 fue el único rechazado; la aplicación lo bloquea antes de enviar.
+Prueba adicional de STOP aislado: HTTP 201 y WSS `(id_comando=9, codigo=9, DETENER)`, `origin=MANUAL`. El estado WSS posterior quedó en ID 9 `DETENER`, `conectado=0`. La matriz valida aceptación y publicación del backend, no desplazamiento físico. La prueba previa de #2 refleja el estado antiguo; la aplicación ya permite enviarlo nuevamente.
 
 El evento WSS confirma que el backend publicó un movimiento; no confirma ejecución física.
 

@@ -56,14 +56,14 @@ MediaPipe Tasks Vision está fijado en **1.2.3**; WASM usa la misma versión y e
 
 ## Gestos locales y calibración
 
-La calibración recoge 16 muestras por mano en postura neutral y muestra el progreso por separado. La mano izquierda usa pulgar arriba para avanzar. El retroceso recto (#2) está desactivado en el backend (HTTP 409), por lo que el gesto aislado no envía nada. Para retroceder, combina pulgar abajo con la mano derecha: índice arriba elige diagonal izquierda e índice + medio arriba elige diagonal derecha. La lista ilumina el comando candidato y el seguimiento muestra en texto qué dedos detecta. Una barra indica el tiempo de confirmación. Abre por completo cualquier mano para detener. El motor de gestos es una función pura en `gesture-engine.js`.
+La calibración recoge 16 muestras por mano en postura neutral y muestra el progreso por separado. La mano izquierda usa pulgar arriba para avanzar y pulgar abajo para retroceder. Las diagonales combinan esa dirección con la mano derecha: índice arriba elige izquierda e índice + medio arriba elige derecha. La lista ilumina el comando candidato y el seguimiento muestra en texto qué dedos detecta. Una barra indica el tiempo de confirmación. Abre por completo cualquier mano para detener. El motor de gestos es una función pura en `gesture-engine.js`.
 
 La interfaz está ajustada al alto visible de la ventana: no permite desplazamiento de página y conserva el botón combinado **DETENER + CERRAR** al alcance. En pantallas estrechas reorganiza los controles y movimientos dentro del mismo viewport.
 
 | Mano / gesto | Interpretación | command_id de vehículo 1 |
 | --- | --- | ---: |
 | Izquierda, pulgar arriba y otros dedos cerrados | AVANZAR | 1 |
-| Izquierda, pulgar abajo sin gesto de derecha | No envía: comando inactivo en backend (HTTP 409) | 2 (deshabilitado) |
+| Izquierda, pulgar abajo y otros dedos cerrados | RETROCEDER | 2 |
 | Izquierda pulgar arriba + derecha índice arriba | AVANZAR_IZQUIERDA | 13 |
 | Izquierda pulgar arriba + derecha índice y medio arriba | AVANZAR_DERECHA | 14 |
 | Izquierda pulgar abajo + derecha índice arriba | RETROCEDER_IZQUIERDA | 15 |
@@ -79,7 +79,7 @@ Los umbrales iniciales ajustables están en `config.js`: dirección del pulgar d
 
 - Vehículo de referencia: `1`.
 - **Único endpoint REST:** `POST https://vehiculo-iot-ingrid.duckdns.org/vehicles/1/movements`.
-- Cuerpo: `{"command_id": <id_comando>}`. No se consultan otros endpoints REST. El catálogo se ajustó a la lista compartida; la prueba real encontró que `command_id: 2` (RETROCEDER recto) responde HTTP 409 `El comando está inactivo`, así que se bloqueó en la interfaz y en el cliente. Las diagonales de retroceso #15 y #16 sí fueron aceptadas.
+- Cuerpo: `{"command_id": <id_comando>}`. No se consultan otros endpoints REST. En una prueba anterior `command_id: 2` respondió HTTP 409 cuando estaba inactivo. La usuaria confirma que ya se activó; el gesto y el cliente REST vuelven a permitirlo. Falta repetir la prueba real para registrar la respuesta actualizada.
 - Timeout REST: 8 s. No hay reintentos automáticos. Abortar una petición no garantiza que el servidor no la procese.
 - WSS de escucha: `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/1`. Solo recibe `initial_state` y `movement`; la aplicación no transmite comandos por WSS.
 - El envío requiere cámara activa, calibración de ambas manos, WSS abierto y un `initial_state` con `conectado: false`. La API se valida solo con una respuesta al único endpoint permitido; por ello aparece sin probar antes del primer envío.
