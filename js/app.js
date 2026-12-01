@@ -196,17 +196,26 @@ function processFrame(now) {
     latestHands = drawnHands;
     updateHands(drawnHands);
     captureCalibration(drawnHands);
-    if (!calibrationCapture) {
+    if (calibrationCapture) {
+      ui.liveGesture.textContent = "Calibrando postura neutral";
+      ui.liveCommand.textContent = "Mantén ambas manos quietas";
+    } else {
       const candidate = getGestureCandidate(drawnHands, calibration);
       ui.gestureStatus.textContent = candidate.gesture ?? candidate.reason ?? "Neutral";
+      ui.liveGesture.textContent = candidate.gesture ?? candidate.reason ?? "Neutral";
       if (candidate.kind === "command") {
-        ui.commandStatus.textContent = COMMAND_NAMES[candidate.commandId] ?? `command_id ${candidate.commandId}`;
+        const commandName = COMMAND_NAMES[candidate.commandId] ?? `command_id ${candidate.commandId}`;
+        ui.commandStatus.textContent = commandName;
+        ui.liveCommand.textContent = commandName;
       } else if (candidate.kind === "stop") {
         ui.commandStatus.textContent = "DETENER prioritario";
+        ui.liveCommand.textContent = "DETENER";
       } else if (candidate.reason) {
         ui.commandStatus.textContent = candidate.reason;
+        ui.liveCommand.textContent = "Gesto no reconocido";
       } else if (candidate.kind === "neutral") {
         ui.commandStatus.textContent = "Ninguno";
+        ui.liveCommand.textContent = "Ninguno";
       }
       controller.update(candidate, now);
     }
@@ -236,6 +245,8 @@ async function closeCamera() {
   ui.calibrateButton.disabled = true;
   ui.gestureStatus.textContent = "Esperando cámara";
   ui.commandStatus.textContent = "Ninguno";
+  ui.liveGesture.textContent = "Esperando manos";
+  ui.liveCommand.textContent = "Ninguno";
   clearOverlay();
   refreshArmControl();
 }
