@@ -67,33 +67,6 @@ body {
   aspect-ratio: auto;
 }
 
-.camera-command-overlay {
-  position: absolute;
-  z-index: 4;
-  inset: auto 10px 10px;
-  display: grid;
-  gap: 4px;
-  max-width: min(calc(100% - 20px), 430px);
-  padding: 8px 12px;
-  border: 1px solid #77e0c388;
-  border-radius: 10px;
-  background: #08111ddd;
-  color: #c9d7e9;
-  font-size: clamp(0.7rem, 1.15vw, 0.9rem);
-  line-height: 1.25;
-  pointer-events: none;
-  overflow-wrap: anywhere;
-}
-
-.camera-command-overlay strong {
-  color: #fff;
-  margin-left: 5px;
-}
-
-.camera-stage:not(.is-live) .camera-command-overlay {
-  display: none;
-}
-
 .controls {
   min-height: max-content;
   margin: 0;
@@ -207,7 +180,7 @@ body {
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
   gap: 2px;
 }
 
@@ -455,7 +428,7 @@ footer {
 
   .movement-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
     gap: 2px;
   }
 

@@ -12,8 +12,6 @@ export const ui = {
   handCount: document.querySelector("#handCount"),
   gestureStatus: document.querySelector("#gestureStatus"),
   commandStatus: document.querySelector("#commandStatus"),
-  liveGesture: document.querySelector("#liveGesture"),
-  liveCommand: document.querySelector("#liveCommand"),
   apiStatus: document.querySelector("#apiStatus"),
   wsStatus: document.querySelector("#wsStatus"),
   rdsStatus: document.querySelector("#rdsStatus"),
