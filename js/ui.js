@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { getHandSide } from "./gesture-engine.js";
+import { getHandSide, getFingerState } from "./gesture-engine.js";
 
 export const ui = {
   video: document.querySelector("#cameraVideo"),
@@ -12,6 +12,8 @@ export const ui = {
   handCount: document.querySelector("#handCount"),
   gestureStatus: document.querySelector("#gestureStatus"),
   commandStatus: document.querySelector("#commandStatus"),
+  calibrationStatus: document.querySelector("#calibrationStatus"),
+  calibrationProgress: document.querySelector("#calibrationProgress"),
   apiStatus: document.querySelector("#apiStatus"),
   wsStatus: document.querySelector("#wsStatus"),
   rdsStatus: document.querySelector("#rdsStatus"),
@@ -108,14 +110,33 @@ export function drawLandmarks(canvas, result) {
 }
 
 export function updateHands(hands) {
-  const left = hands.some(hand => hand.side === "left");
-  const right = hands.some(hand => hand.side === "right");
+  const leftHand = hands.find(hand => hand.side === "left");
+  const rightHand = hands.find(hand => hand.side === "right");
+  const left = Boolean(leftHand);
+  const right = Boolean(rightHand);
   const unknown = hands.some(hand => hand.side === "unknown");
-  ui.leftHandStatus.textContent = left ? "Detectada · 21/21 puntos" : unknown ? "Mano detectada · lateralidad incierta" : "No detectada";
-  ui.rightHandStatus.textContent = right ? "Detectada · 21/21 puntos" : unknown ? "Mano detectada · lateralidad incierta" : "No detectada";
+  ui.leftHandStatus.textContent = left ? fingerSummary(leftHand.landmarks) : unknown ? "Mano detectada · lateralidad incierta" : "No detectada";
+  ui.rightHandStatus.textContent = right ? fingerSummary(rightHand.landmarks) : unknown ? "Mano detectada · lateralidad incierta" : "No detectada";
   const count = Math.min(hands.length, 2);
   ui.handCount.textContent = `${count} / 2`;
   return { left, right, count };
+}
+
+function fingerSummary(landmarks) {
+  const state = getFingerState(landmarks);
+  if (!state) return "Detectada · puntos no válidos";
+  const { thumb, index, middle, ring, pinky } = state.extended;
+  const arrow = value => value ? "↑" : "·";
+  return `21 pts · P${arrow(thumb)} I${arrow(index)} M${arrow(middle)} A${arrow(ring)} m${arrow(pinky)}`;
+}
+
+export function highlightMovement(commandId = null) {
+  document.querySelectorAll(".movement-list [data-command-id]").forEach(item => {
+    const active = Number(item.dataset.commandId) === commandId;
+    item.classList.toggle("is-active", active);
+    if (active) item.setAttribute("aria-current", "true");
+    else item.removeAttribute("aria-current");
+  });
 }
 
 export function logActivity(message, level = "info") {

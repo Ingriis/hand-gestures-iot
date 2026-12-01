@@ -127,6 +127,13 @@ body {
   grid-column: 1 / -1;
 }
 
+.finger-key {
+  float: right;
+  color: var(--muted);
+  font-size: 0.68em;
+  font-weight: 500;
+}
+
 .tracking-card .readout:has(#handCount) {
   display: none;
 }
@@ -197,6 +204,12 @@ body {
   overflow: hidden;
 }
 
+.movement-list li.is-active {
+  border-color: var(--accent);
+  background: #173b3b;
+  box-shadow: inset 3px 0 var(--accent), 0 0 0 1px #77e0c344;
+}
+
 .movement-symbol {
   color: var(--accent);
   font-size: 0.95rem;
@@ -225,6 +238,22 @@ body {
 .movement-list small {
   color: var(--muted);
   font-size: 0.62rem;
+}
+
+.calibration-readout {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.calibration-readout progress {
+  width: 70px;
+  height: 8px;
+  accent-color: var(--accent);
 }
 
 .services-card .readout {

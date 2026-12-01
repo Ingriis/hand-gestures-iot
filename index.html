@@ -56,26 +56,27 @@
 
         <aside class="side-panel">
           <section class="info-card tracking-card">
-            <h2>Seguimiento</h2>
+            <h2 title="P: pulgar · I: índice · M: medio · A: anular · m: meñique; flecha arriba significa extendido">Seguimiento <span class="finger-key">P I M A m</span></h2>
             <div class="hand-row"><span class="hand-icon" aria-hidden="true">←</span><div><strong>Mano izquierda</strong><p id="leftHandStatus" class="muted">No detectada</p></div></div>
             <div class="hand-row"><span class="hand-icon" aria-hidden="true">→</span><div><strong>Mano derecha</strong><p id="rightHandStatus" class="muted">No detectada</p></div></div>
             <div class="readout"><span>Manos detectadas</span><strong id="handCount">0 / 2</strong></div>
             <div class="readout"><span>Gesto</span><strong id="gestureStatus">Esperando cámara</strong></div>
             <div class="readout"><span>Comando solicitado</span><strong id="commandStatus">Ninguno</strong></div>
+            <div class="calibration-readout"><span id="calibrationStatus">Calibración pendiente</span><progress id="calibrationProgress" max="32" value="0"></progress></div>
           </section>
           <section class="info-card movement-card">
             <h2>Movimientos de las manos</h2>
             <ul class="movement-list" aria-label="Gestos y acciones del vehículo">
-              <li><span class="movement-symbol">👍</span><strong>Avanzar</strong><small>Izquierda · pulgar arriba, dedos cerrados</small></li>
-              <li><span class="movement-symbol">👎</span><strong>Retroceder</strong><small>Izquierda · pulgar abajo, dedos cerrados</small></li>
-              <li><span class="movement-symbol">↖</span><strong>Avanzar + izquierda</strong><small>Izq: pulgar ↑ · Der: índice ↑</small></li>
-              <li><span class="movement-symbol">↗</span><strong>Avanzar + derecha</strong><small>Izq: pulgar ↑ · Der: índice + medio ↑</small></li>
-              <li><span class="movement-symbol">↙</span><strong>Retroceder + izquierda</strong><small>Izq: pulgar ↓ · Der: índice ↑</small></li>
-              <li><span class="movement-symbol">↘</span><strong>Retroceder + derecha</strong><small>Izq: pulgar ↓ · Der: índice + medio ↑</small></li>
-              <li><span class="movement-symbol">▲</span><strong>Subir horquillas</strong><small>Derecha · solo índice extendido</small></li>
-              <li><span class="movement-symbol">▼</span><strong>Bajar horquillas</strong><small>Derecha · índice y medio</small></li>
-              <li><span class="movement-symbol">👍</span><strong>Luces</strong><small>Derecha · pulgar arriba</small></li>
-              <li><span class="movement-symbol movement-stop">✋</span><strong>Detener</strong><small>Cualquier mano · palma abierta (también botón DETENER)</small></li>
+              <li data-command-id="1"><span class="movement-symbol">👍</span><strong>Avanzar · #1</strong><small>Izquierda: pulgar arriba</small></li>
+              <li data-command-id="2"><span class="movement-symbol">👎</span><strong>Retroceder · #2</strong><small>Izquierda: pulgar abajo</small></li>
+              <li data-command-id="13"><span class="movement-symbol">↖</span><strong>Avanzar + izq. · #13</strong><small>Izq 👍 + der ☝️</small></li>
+              <li data-command-id="14"><span class="movement-symbol">↗</span><strong>Avanzar + der. · #14</strong><small>Izq 👍 + der ✌️</small></li>
+              <li data-command-id="15"><span class="movement-symbol">↙</span><strong>Retroceder + izq. · #15</strong><small>Izq 👎 + der ☝️</small></li>
+              <li data-command-id="16"><span class="movement-symbol">↘</span><strong>Retroceder + der. · #16</strong><small>Izq 👎 + der ✌️</small></li>
+              <li data-command-id="5"><span class="movement-symbol">▲</span><strong>Subir horquillas · #5</strong><small>Derecha: solo índice arriba</small></li>
+              <li data-command-id="6"><span class="movement-symbol">▼</span><strong>Bajar horquillas · #6</strong><small>Derecha: índice + medio arriba</small></li>
+              <li data-command-id="8"><span class="movement-symbol">👍</span><strong>Luces · #8</strong><small>Derecha: pulgar arriba</small></li>
+              <li data-command-id="9"><span class="movement-symbol movement-stop">✋</span><strong>Detener · #9</strong><small>Palma abierta o botón rojo</small></li>
             </ul>
           </section>
           <section class="info-card services-card">

@@ -9,7 +9,7 @@ export const CONFIG = Object.freeze({
   vehicleId: 1,
   cameraInputMirrored: true,
   gestures: Object.freeze({
-    stableMs: 250,
+    stableMs: 500,
     trackingLossMs: 200,
     calibrationSamples: 16,
     maxCalibrationFrames: 80,

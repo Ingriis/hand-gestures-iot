@@ -36,13 +36,16 @@ js/command-controller.js
 js/api-client.js
 js/ws-client.js
 js/ui.js
+tests/gesture-engine.test.js
 ```
+
+Ejecuta las pruebas de reconocimiento con `npm test` (Node.js 18 o posterior).
 
 MediaPipe Tasks Vision está fijado en **1.2.3**; WASM usa la misma versión y el modelo oficial `hand_landmarker/hand_landmarker/float16/1`. El detector corre en modo `VIDEO`, `numHands: 2`, con inferencia limitada a 24 FPS. El Canvas dibuja las conexiones y los 21 puntos; video y Canvas se reflejan juntos. La orientación de entrada se configura para la cámara observada y la lateralidad de dos manos se asigna por su posición horizontal. El botón **Invertir manos** permite corregir una cámara que entregue la imagen con la orientación contraria; al cambiarlo se borra la calibración.
 
 ## Gestos locales y calibración
 
-La calibración recoge 16 muestras por mano en postura neutral. Para los controles básicos, la mano izquierda usa pulgar arriba para avanzar y pulgar abajo para retroceder. Las diagonales combinan esa dirección con la mano derecha: índice arriba elige izquierda e índice + medio arriba elige derecha. Abre por completo cualquier mano para detener. El motor de gestos es una función pura en `gesture-engine.js`.
+La calibración recoge 16 muestras por mano en postura neutral y muestra el progreso por separado. Para los controles básicos, la mano izquierda usa pulgar arriba para avanzar y pulgar abajo para retroceder. Las diagonales combinan esa dirección con la mano derecha: índice arriba elige izquierda e índice + medio arriba elige derecha. La lista ilumina el comando candidato y el seguimiento muestra pulgar, índice y medio detectados. Abre por completo cualquier mano para detener. El motor de gestos es una función pura en `gesture-engine.js`.
 
 | Mano / gesto | Interpretación | command_id de vehículo 1 |
 | --- | --- | ---: |
@@ -57,7 +60,7 @@ La calibración recoge 16 muestras por mano en postura neutral. Para los control
 | Derecha, pulgar arriba (otros dedos cerrados) | LUCES | 8 |
 | Palma abierta en cualquier mano / ambas manos en puño / botón DETENER | DETENER prioritario | 9 |
 
-Los umbrales iniciales ajustables están en `config.js`: dirección del pulgar de 0.28 longitudes de palma y extensión de dedo 1.13. Se confirma un gesto estable por 250 ms; pérdida o ambigüedad se filtra durante 200 ms. La palma abierta, ambos puños o botón DETENER activan STOP inmediatamente. Una respuesta REST aceptada no equivale a movimiento físico.
+Los umbrales iniciales ajustables están en `config.js`: dirección del pulgar de 0.28 longitudes de palma y extensión de dedo 1.13. Se confirma un gesto estable por 500 ms; pérdida o ambigüedad se filtra durante 200 ms. La banda alrededor de la postura neutral funciona como zona muerta y el filtro temporal evita activar comandos por un instante. La palma abierta, ambos puños o botón DETENER activan STOP inmediatamente. Una respuesta REST aceptada no equivale a movimiento físico.
 
 ## Contratos y estados de seguridad
 
@@ -79,4 +82,4 @@ Mover `gesture-engine.js` y el arbitraje de `command-controller.js` como módulo
 
 ## Estado de validación
 
-Se comprobó localmente que la cámara puede abrir y que MediaPipe carga y detecta una mano con landmarks. La detección simultánea de ambas manos aún debe confirmarse presentándolas juntas frente a la cámara. No se han enviado movimientos REST ni se ha comprobado un evento `movement` en esta versión.
+Las pruebas unitarias con landmarks sintéticos cubren pulgar arriba/abajo, las cuatro diagonales, los controles de horquillas con mano derecha sola y la pérdida de una mano. La cámara real, la lectura simultánea de ambas manos con esta versión, los envíos REST y la correlación de eventos WSS deben validarse en el navegador con el vehículo físico desconectado.

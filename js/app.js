@@ -5,7 +5,7 @@ import { getGestureCandidate, makeCalibrationSample, combineCalibrationSamples }
 import { ApiClient } from "./api-client.js";
 import { WsClient } from "./ws-client.js";
 import { CommandController } from "./command-controller.js";
-import { drawLandmarks, extractHands, logActivity, toggleHandSides, ui, updateHands } from "./ui.js";
+import { drawLandmarks, extractHands, highlightMovement, logActivity, toggleHandSides, ui, updateHands } from "./ui.js";
 
 const camera = new Camera(ui.video);
 const tracker = new HandTracker();
@@ -98,7 +98,7 @@ function updateControlUi(state) {
     const candidate = state.candidate;
     if (candidate.kind === "command") {
       const name = COMMAND_NAMES[candidate.commandId] ?? `command_id ${candidate.commandId}`;
-      ui.commandStatus.textContent = state.armed ? `Candidato · ${name}` : `Simulación local · ${name}`;
+      ui.commandStatus.textContent = state.armed ? `Mantén 0.5 s · ${name}` : `Simulación local · ${name}`;
     } else if (candidate.kind === "stop") {
       ui.commandStatus.textContent = state.armed ? "DETENER prioritario" : "Parada local · desarmado";
     } else if (candidate.kind === "ambiguous" || candidate.kind === "lost") {
@@ -159,6 +159,8 @@ function captureCalibration(hands) {
     calibration.left = combineCalibrationSamples(calibrationCapture.samples.left);
     calibration.right = combineCalibrationSamples(calibrationCapture.samples.right);
     calibrationCapture = null;
+    ui.calibrationProgress.value = 32;
+    ui.calibrationStatus.textContent = "Calibradas · izquierda y derecha";
     ui.gestureStatus.textContent = "Neutral calibrado · ambas manos";
     ui.safetyNotice.textContent = "Calibración completa. El modo sigue desarmado; arma solo con el WSS conectado y la unidad reportada desconectada.";
     logActivity("Calibración neutral completada para izquierda y derecha.", "success");
@@ -167,12 +169,15 @@ function captureCalibration(hands) {
   }
   if (calibrationCapture.frames >= CONFIG.gestures.maxCalibrationFrames) {
     calibrationCapture = null;
+    ui.calibrationStatus.textContent = "Incompleta · vuelve a calibrar";
     ui.gestureStatus.textContent = "Calibración incompleta · muestra ambas manos";
     logActivity("Calibración cancelada: no se mantuvieron ambas manos en cuadro.", "error");
     return;
   }
   const leftCount = calibrationCapture.samples.left.length;
   const rightCount = calibrationCapture.samples.right.length;
+  ui.calibrationProgress.value = leftCount + rightCount;
+  ui.calibrationStatus.textContent = `Izq ${leftCount}/16 · der ${rightCount}/16`;
   ui.gestureStatus.textContent = `Calibrando neutral · I ${leftCount}/${CONFIG.gestures.calibrationSamples}, D ${rightCount}/${CONFIG.gestures.calibrationSamples}`;
 }
 
@@ -198,6 +203,7 @@ function processFrame(now) {
     captureCalibration(drawnHands);
     if (!calibrationCapture) {
       const candidate = getGestureCandidate(drawnHands, calibration);
+      highlightMovement(candidate.kind === "command" ? candidate.commandId : candidate.kind === "stop" ? CONFIG.commands.STOP : null);
       ui.gestureStatus.textContent = candidate.gesture ?? candidate.reason ?? "Neutral";
       if (candidate.kind === "command") {
         ui.commandStatus.textContent = COMMAND_NAMES[candidate.commandId] ?? `command_id ${candidate.commandId}`;
@@ -236,6 +242,9 @@ async function closeCamera() {
   ui.calibrateButton.disabled = true;
   ui.gestureStatus.textContent = "Esperando cámara";
   ui.commandStatus.textContent = "Ninguno";
+  ui.calibrationProgress.value = 0;
+  ui.calibrationStatus.textContent = "Calibración pendiente";
+  highlightMovement(null);
   clearOverlay();
   refreshArmControl();
 }
@@ -271,7 +280,12 @@ async function startCamera() {
 ui.startButton.addEventListener("click", startCamera);
 ui.stopButton.addEventListener("click", () => { void closeCamera(); });
 ui.calibrateButton.addEventListener("click", () => {
+  if (controller.armed || controller.activeCommandId !== null) {
+    void controller.setLocal("Calibración iniciada · control desarmado");
+  }
   calibrationCapture = { frames: 0, samples: { left: [], right: [] } };
+  ui.calibrationProgress.value = 0;
+  ui.calibrationStatus.textContent = "Izq 0/16 · der 0/16";
   ui.gestureStatus.textContent = "Mantén ambas manos neutrales y visibles…";
   logActivity("Calibración iniciada: mantén ambas manos neutrales por un segundo.");
 });
@@ -280,6 +294,8 @@ ui.invertHandsButton.addEventListener("click", () => {
   calibration.left = null;
   calibration.right = null;
   calibrationCapture = null;
+  ui.calibrationProgress.value = 0;
+  ui.calibrationStatus.textContent = "Lateralidad cambiada · recalibra";
   ui.gestureStatus.textContent = "Lateralidad cambiada · recalibra ambas manos";
   ui.safetyNotice.textContent = inverted
     ? "Etiquetas invertidas manualmente. Comprueba izquierda/derecha y recalibra antes de armar."
