@@ -2,6 +2,8 @@
 
 Aplicación estática independiente de CONTROL. MediaPipe procesa el video en el navegador y dibuja hasta dos manos, 21 landmarks por mano. El envío REST inicia desarmado y solo usa el endpoint de movimientos elegido. No conecta un vehículo físico ni transmite imágenes.
 
+La interfaz usa un tema visual futurista de centro de mando, con estados de alto contraste, paneles translúcidos y movimientos resaltados. El diseño mantiene `overflow: hidden` en el viewport para evitar scroll.
+
 ## Publicación
 
 - GitHub: [Ingriis/hand-gestures-iot](https://github.com/Ingriis/hand-gestures-iot)
