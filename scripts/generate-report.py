@@ -88,16 +88,16 @@ story += [ct, para("Hallazgos", "SubX"),
           para("En una comprobacion anterior, el #2 fue rechazado con HTTP 409. La usuaria informa que el comando ya fue activado; por eso vuelve a estar habilitado en la aplicacion y queda pendiente de una nueva comprobacion REST/WSS. El backend publica en diagonales codigo = command_id + 1 (ejemplo: POST 13 produce codigo 14); #15 y #16 si fueron aceptados en la prueba previa."),
           para("Prueba independiente STOP: HTTP 201; evento id_comando=9, codigo=9, DETENER, origin=MANUAL, 2026-12-01T05:25:48.264144+00:00. El estado posterior mantuvo DETENER y conectado=0. HTTP 201 y WSS acreditan aceptacion/publicacion del backend, no accion fisica.", "BodyX"), PageBreak(),
           para("Validacion y conclusiones", "TitleX"), para("Calidad automatizada", "SectionX"),
-          para("19 pruebas aprobadas, 0 fallidas (Node.js 24.13.1). Cubren gestos sinteticos, diagonales, STOP prioritario, perdida de seguimiento, arbitraje, REST simulado, errores HTTP y filtrado WSS." )]
+          para("20 pruebas aprobadas, 0 fallidas (Node.js 24.13.1). Cubren gestos sinteticos, diagonales, STOP prioritario, perdida de seguimiento, arbitraje, REST simulado, errores HTTP y filtrado WSS." )]
 quality = [[para("Verificacion","HeadX"),para("Resultado","HeadX"),para("Alcance","HeadX")],
-           [para("Pruebas automatizadas","CellX"),para("19 aprobadas","CellX"),para("Datos sintéticos y REST/WSS simulado","CellX")],
+           [para("Pruebas automatizadas","CellX"),para("20 aprobadas","CellX"),para("Datos sintéticos y REST/WSS simulado","CellX")],
            [para("Contratos REST/WSS reales","CellX"),para("9 aceptados; #2 pendiente de repetir","CellX"),para("#2 dio 409 antes de activacion; conectado=0 en prueba previa","CellX")],
            [para("GitHub Pages","CellX"),para("HTTP 200 verificado en revision anterior","CellX"),para("Revalidar despues de publicar esta revision","CellX")],
            [para("Camara, manos y landmarks reales","CellX"),para("Pendiente de prueba manual","CellX"),para("Captura necesaria: 2/2 manos y 21 puntos por mano","CellX")],
            [para("Vista movil, permisos y teclado","CellX"),para("Pendiente de inspeccion","CellX"),para("Anexar capturas/resultados","CellX")],
            [para("CORS desde GitHub Pages","CellX"),para("Pendiente","CellX"),para("Probar desde HTTPS con unidad desconectada","CellX")]]
 story += [table(quality,[53*mm,62*mm,133*mm]), para("Conclusiones", "SectionX"),
-          para("Se implemento deteccion local y se validaron los contratos permitidos REST/WSS. Tras una respuesta HTTP 409 anterior, la usuaria confirma que el retroceso recto esta activo; la interfaz y el cliente vuelven a permitirlo y la revalidacion queda pendiente. Las pruebas automatizadas cubren los casos de arbitraje principales. Para cerrar la entrega faltan pruebas visuales con camara real, viewport movil y capturas de la version publicada."),
+          para("Se implemento deteccion local y se validaron los contratos permitidos REST/WSS. Al volver a neutral, la aplicacion envia STOP y mantiene el control armado; tambien lo conserva al cambiar de comando. La perdida de seguimiento, la ambiguedad, el STOP explicito, los errores y la desconexion WSS todavia desarman por seguridad. Tras una respuesta HTTP 409 anterior, la usuaria confirma que el retroceso recto esta activo y la interfaz vuelve a permitirlo; la revalidacion real sigue pendiente."),
           para("Evidencias por agregar", "SubX")]
 evidence=[[para("Evidencia","HeadX"),para("Archivo / resultado","HeadX"),para("Estado","HeadX")]]
 for label in ["Camara: ambas manos y 21 landmarks por mano","Gestos basicos y mecanismos detectados","Pantalla movil sin scroll y controles visibles","Permiso de camara, teclado y foco"]:

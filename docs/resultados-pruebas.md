@@ -19,7 +19,8 @@ Comando: `npm test` · Node.js 24.13.1.
 | Una mano ausente | No generar diagonal | Sin ID diagonal | Aprobado | `npm test`, suite `gesture-engine.test.js` |
 | Antirrebote / duplicados | Enviar después de 500 ms y no repetir ID activo | Un POST simulado | Aprobado | `npm test`, suite `command-controller.test.js` |
 | Pérdida de seguimiento | STOP 9 tras 200 ms y desarme | Secuencia simulada `[1, 9]`, desarmado | Aprobado | `npm test`, suite `command-controller.test.js` |
-| Cambio de dirección | STOP antes de permitir otra dirección; rearme | Secuencia `[1, 9]`, desarmado | Aprobado | `npm test`, suite `command-controller.test.js` |
+| Gesto neutral tras un movimiento | STOP tras 200 ms y conservar armado para siguiente gesto | Secuencia `[1, 9, 2]`, armado | Aprobado | `npm test`, suite `command-controller.test.js` |
+| Cambio directo de comando | STOP antes del nuevo movimiento, sin rearme | Secuencia `[1, 9, 2]`, armado | Aprobado | `npm test`, suite `command-controller.test.js` |
 | Gesto ambiguo | STOP tras 200 ms y desarme | Secuencia `[1, 9]`, desarmado | Aprobado | `npm test`, suite `command-controller.test.js` |
 | Botón DETENER manual | POST prioritario ID 9 y desarme | Una solicitud ID 9 | Aprobado | `npm test`, suite `command-controller.test.js` |
 | Desconexión WSS | Intentar STOP y desarmar | Secuencia simulada `[1, 9]`, desarmado | Aprobado | `npm test`, suite `command-controller.test.js` |
@@ -30,7 +31,7 @@ Comando: `npm test` · Node.js 24.13.1.
 | WSS por vehículo/tipo | Aceptar solo vehículo 1 y eventos soportados | Solo `initial_state`/`movement` del vehículo 1 | Aprobado | `npm test`, suite `ws-client.test.js` |
 | WSS JSON inválido | Ignorar y reportar error | No entrega evento | Aprobado | `npm test`, suite `ws-client.test.js` |
 
-Resultado acumulado: **19 aprobadas, 0 fallidas** (`npm test`, Node.js 24.13.1, 30/11/2026). Estas pruebas usan datos sintéticos y transporte simulado; las respuestas reales se registran por separado abajo.
+Resultado acumulado: **20 aprobadas, 0 fallidas** (`npm test`, Node.js 24.13.1, 02/12/2026). Estas pruebas usan datos sintéticos y transporte simulado; las respuestas reales se registran por separado abajo.
 
 ## Pruebas pendientes en navegador
 

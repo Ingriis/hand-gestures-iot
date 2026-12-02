@@ -43,7 +43,7 @@ test("al perder el seguimiento detiene y desarma después de 200 ms", async () =
   assert.equal(controller.armed, false);
 });
 
-test("un cambio de dirección detiene y exige rearme antes del siguiente comando", async () => {
+test("al cambiar de comando detiene primero y conserva el control armado", async () => {
   const { controller, calls } = setup();
   controller.update(command(1), 0);
   controller.update(command(1), 500);
@@ -51,8 +51,29 @@ test("un cambio de dirección detiene y exige rearme antes del siguiente comando
   controller.update(command(2), 600);
   controller.update(command(2), 1100);
   await flush();
+  controller.update(command(2), 1101);
+  await flush();
+  assert.deepEqual(calls, [1, 9, 2]);
+  assert.equal(controller.armed, true);
+});
+
+test("al volver a neutral envía STOP sin desarmar y permite el siguiente gesto", async () => {
+  const { controller, calls } = setup();
+  controller.update(command(1), 0);
+  controller.update(command(1), 500);
+  await flush();
+  controller.update({ kind: "neutral" }, 600);
+  controller.update({ kind: "neutral" }, 800);
+  await flush();
   assert.deepEqual(calls, [1, 9]);
-  assert.equal(controller.armed, false);
+  assert.equal(controller.armed, true);
+  assert.equal(controller.state, "ARMADO");
+
+  controller.update(command(2), 900);
+  controller.update(command(2), 1400);
+  await flush();
+  assert.deepEqual(calls, [1, 9, 2]);
+  assert.equal(controller.armed, true);
 });
 
 test("un gesto ambiguo sostenido activa STOP y desarma", async () => {

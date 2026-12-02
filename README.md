@@ -83,7 +83,9 @@ Los umbrales iniciales ajustables están en `config.js`: dirección del pulgar d
 - Timeout REST: 8 s. No hay reintentos automáticos. Abortar una petición no garantiza que el servidor no la procese.
 - WSS de escucha: `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/1`. Solo recibe `initial_state` y `movement`; la aplicación no transmite comandos por WSS.
 - El envío requiere cámara activa, calibración de ambas manos, WSS abierto y un `initial_state` con `conectado: false`. La API se valida solo con una respuesta al único endpoint permitido; por ello aparece sin probar antes del primer envío.
-- STOP, pérdida/ambigüedad, cambio de comando o desconexión desarman y requieren rearme manual. Si WSS se cae estando armado, se intenta STOP por REST; si no hay red, no se afirma detención física.
+- Al volver a postura neutral después de un movimiento, se envía STOP tras 200 ms y el control permanece armado para el siguiente gesto. Al cambiar directamente de comando, se envía STOP antes del siguiente movimiento y también permanece armado.
+- Para usar la postura neutral de parada, mantén las manos visibles en una postura que no sea un comando. Perder el seguimiento se considera una condición de seguridad y desarma el control.
+- Una palma abierta, ambos puños, el botón de parada, pérdida de seguimiento, gesto ambiguo, error REST o desconexión WSS sí desarman el control y requieren rearme manual. Si WSS se cae estando armado, se intenta STOP por REST; si no hay red, no se afirma detención física.
 - No se consulta RDS porque no está permitido usar otros endpoints. El indicador RDS se mantiene en **Sin verificar**.
 - Los eventos remotos se insertan con `textContent`; no se guardan credenciales ni se usan otros endpoints.
 - WSS se conecta automáticamente al iniciar, reintenta con espera creciente hasta cerrar la página y vuelve a conectar al recuperarse la pestaña.
@@ -96,4 +98,4 @@ Mover `gesture-engine.js` y el arbitraje de `command-controller.js` como módulo
 
 ## Estado de validación
 
-Consulta [la matriz de pruebas y evidencias](docs/resultados-pruebas.md). Las 19 pruebas automatizadas verifican el motor de gestos, el cliente REST con respuestas simuladas, el filtrado WSS y el arbitraje seguro. Los contratos reales REST/WSS se probaron con el vehículo físicamente desconectado; faltan las capturas de la cámara real, los landmarks y la vista móvil.
+Consulta [la matriz de pruebas y evidencias](docs/resultados-pruebas.md). Las 20 pruebas automatizadas verifican el motor de gestos, el cliente REST con respuestas simuladas, el filtrado WSS y el arbitraje seguro. Los contratos reales REST/WSS se probaron con el vehículo físicamente desconectado; faltan las capturas de la cámara real, los landmarks y la vista móvil.

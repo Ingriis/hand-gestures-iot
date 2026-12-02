@@ -76,7 +76,7 @@ export class CommandController {
       if (now - this.pendingAt < CONFIG.gestures.stableMs || this.requestController) return;
       if (this.activeCommandId === candidate.commandId) return;
       if (this.activeCommandId !== null) {
-        this.#requestStop("Cambio de comando: STOP prioritario", true);
+        this.#requestStop("Cambio de comando: STOP prioritario", true, false, true);
         return;
       }
       this.#send(candidate.commandId, candidate.gesture);
@@ -93,8 +93,9 @@ export class CommandController {
     if (this.invalidSince === null) this.invalidSince = now;
     const shouldStop = this.activeCommandId !== null || (requiresSafetyStop && this.armed);
     if (now - this.invalidSince >= CONFIG.gestures.trackingLossMs && shouldStop) {
-      const reason = candidate.kind === "lost" ? "Seguimiento perdido · DETENER y rearme manual" : candidate.kind === "neutral" ? "Gesto neutral · DETENER y rearme manual" : "Gesto ambiguo · DETENER y rearme manual";
-      this.#requestStop(reason, true, true);
+      const reason = candidate.kind === "lost" ? "Seguimiento perdido · DETENER y rearme manual" : candidate.kind === "neutral" ? "Gesto neutral · DETENER" : "Gesto ambiguo · DETENER y rearme manual";
+      const keepArmed = candidate.kind === "neutral";
+      this.#requestStop(reason, true, !keepArmed, keepArmed);
     }
   }
 
@@ -121,7 +122,7 @@ export class CommandController {
     return Promise.resolve({ sent: false, reason: "No había comando activo" });
   }
 
-  async #requestStop(label, immediate, disarmAfter = false) {
+  async #requestStop(label, immediate, disarmAfter = false, keepArmedAfterStop = false) {
     if (this.processing || this.stopPending) return { sent: false, reason: "STOP ya está pendiente" };
     this.processing = true;
     this.stopPending = true;
@@ -135,9 +136,9 @@ export class CommandController {
         this.#publish({ message: `${label} · solo local, envío desarmado.` });
         return { sent: false, reason: "DESARMADO" };
       }
-      const result = await this.#send(CONFIG.commands.STOP, label, { bypassArm: true, leaveDisarmed: disarmAfter });
+      const result = await this.#send(CONFIG.commands.STOP, label, { bypassArm: true, leaveDisarmed: disarmAfter, keepArmedAfterStop });
       this.activeCommandId = null;
-      if (disarmAfter || label.includes("Cambio de comando")) this.disarm(`${label} · rearme manual requerido`);
+      if (disarmAfter) this.disarm(`${label} · rearme manual requerido`);
       return result;
     } finally {
       this.processing = false;
@@ -145,7 +146,7 @@ export class CommandController {
     }
   }
 
-  async #send(commandId, label, { bypassArm = false, leaveDisarmed = false } = {}) {
+  async #send(commandId, label, { bypassArm = false, leaveDisarmed = false, keepArmedAfterStop = false } = {}) {
     if (!bypassArm && !this.armed) return { sent: false, reason: "DESARMADO" };
     if (this.requestController && commandId !== CONFIG.commands.STOP) return { sent: false, reason: "Solicitud pendiente" };
     const version = ++this.requestVersion;
@@ -157,11 +158,11 @@ export class CommandController {
       const result = await this.api.sendMovement(commandId, abortController.signal);
       if (version !== this.requestVersion) return { sent: false, reason: "Respuesta tardía ignorada" };
       this.activeCommandId = commandId === CONFIG.commands.STOP ? null : commandId;
-      if (commandId === CONFIG.commands.STOP || leaveDisarmed) {
+      if (leaveDisarmed || (commandId === CONFIG.commands.STOP && !keepArmedAfterStop)) {
         this.armed = false;
         this.state = "DESARMADO";
       } else {
-        this.state = "ARMADO";
+        this.state = this.armed ? "ARMADO" : "DESARMADO";
       }
       this.#publish({ requestedCommand: commandId, http: result, message: `HTTP ${result.status} · aceptación del servidor; no confirma ejecución física.` });
       return { sent: true, result };
