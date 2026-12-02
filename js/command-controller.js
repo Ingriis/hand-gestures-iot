@@ -14,6 +14,7 @@ export class CommandController {
     this.requestVersion = 0;
     this.processing = false;
     this.stopPending = false;
+    this.stopGestureLatched = false;
   }
 
   #publish(extra = {}) { this.onUpdate({ state: this.state, armed: this.armed, activeCommandId: this.activeCommandId, ...extra }); }
@@ -32,6 +33,7 @@ export class CommandController {
     this.pendingKey = null;
     this.pendingAt = 0;
     this.invalidSince = null;
+    this.stopGestureLatched = false;
     this.#publish({ message: "Envío REST armado; el primer POST validará la API." });
   }
 
@@ -40,6 +42,7 @@ export class CommandController {
     this.pendingKey = null;
     this.pendingAt = 0;
     this.invalidSince = null;
+    this.stopGestureLatched = false;
     this.requestVersion++;
     this.requestController?.abort();
     this.requestController = null;
@@ -60,9 +63,13 @@ export class CommandController {
     if (!this.armed || this.processing) return;
 
     if (candidate.kind === "stop") {
-      this.#requestStop(candidate.gesture || "DETENER prioritario", true);
+      if (!this.stopGestureLatched) {
+        this.stopGestureLatched = true;
+        this.#requestStop(candidate.gesture || "DETENER prioritario", true, false, true);
+      }
       return;
     }
+    this.stopGestureLatched = false;
 
     if (candidate.kind === "command") {
       this.invalidSince = null;
