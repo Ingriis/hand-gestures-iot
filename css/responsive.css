@@ -534,6 +534,47 @@ footer {
   }
 }
 
+/* Teléfono vertical: los botones quedan fuera de la imagen y nunca se
+   superponen sobre la cámara. */
+@media (orientation: portrait) and (max-width: 680px) {
+  .camera-card {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .camera-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+  }
+
+  .controls {
+    position: static !important;
+    flex: 0 0 auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px !important;
+    margin-top: 4px !important;
+  }
+
+  .controls .button,
+  .controls .button-stop {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 5px 4px !important;
+    font-size: .58rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .camera-card .notice { display: none !important; }
+}
+
 /* Teléfono en horizontal: cámara grande a la izquierda y controles compactos a la derecha. */
 @media (orientation: landscape) and (max-width: 900px) and (max-height: 600px) {
   .shell {
