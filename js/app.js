@@ -307,6 +307,12 @@ async function startCamera() {
     await camera.start();
     ui.stage.classList.add("is-live");
     ui.cameraStatus.textContent = "Cámara activa · procesamiento local";
+    try {
+      await api.sendPowerOn();
+      logActivity("ENCENDER_AUTO enviado al iniciar la cámara.", "success");
+    } catch (error) {
+      logActivity(`No se pudo enviar ENCENDER_AUTO: ${error.message}`, "error");
+    }
     await tracker.initialize(setModelStatus);
     autoArmPending = true;
     ui.safetyNotice.textContent = "Calibra ambas manos para habilitar el armado automático.";
