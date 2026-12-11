@@ -84,8 +84,8 @@ Los umbrales iniciales ajustables están en `config.js`: dirección del pulgar d
 - WSS de escucha: `wss://vehiculo-iot-ingrid.duckdns.org/ws/vehicles/1`. Solo recibe `initial_state` y `movement`; la aplicación no transmite comandos por WSS.
 - El envío requiere cámara activa, calibración de ambas manos, WSS abierto y un `initial_state` con `conectado: false`. La API se valida solo con una respuesta al único endpoint permitido; por ello aparece sin probar antes del primer envío.
 - Al volver a postura neutral después de un movimiento, se envía STOP tras 200 ms y el control permanece armado para el siguiente gesto. Al cambiar directamente de comando, se envía STOP antes del siguiente movimiento y también permanece armado.
-- Para usar la postura neutral de parada, mantén las manos visibles en una postura que no sea un comando. Perder el seguimiento se considera una condición de seguridad y desarma el control.
-- Una palma abierta, ambos puños, el botón de parada, pérdida de seguimiento, gesto ambiguo, error REST o desconexión WSS sí desarman el control y requieren rearme manual. Si WSS se cae estando armado, se intenta STOP por REST; si no hay red, no se afirma detención física.
+- La postura neutral, perder el seguimiento o mantener un gesto no fiable durante 200 ms solicita DETENER si hay una maniobra activa o pendiente. Si REST acepta la parada, el control sigue armado y el siguiente gesto válido debe confirmarse de nuevo durante 500 ms.
+- El botón de parada, un error REST o la desconexión WSS desarman el control. Una palma abierta o ambos puños solicitan DETENER de inmediato y mantienen el control armado si REST acepta la parada. Si WSS se cae estando armado, se intenta STOP por REST; si no hay red, la detención física queda sin confirmar.
 - La barra superior consulta por separado la salud de API y RDS. Los eventos WSS se registran en el registro de actividad.
 - Los eventos remotos se insertan con `textContent`; no se guardan credenciales ni se usan otros endpoints.
 - WSS se conecta automáticamente al iniciar, reintenta con espera creciente hasta cerrar la página y vuelve a conectar al recuperarse la pestaña.

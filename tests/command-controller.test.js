@@ -31,7 +31,7 @@ test("envía solo tras 500 ms estable y no duplica el movimiento activo", async 
   assert.equal(controller.activeCommandId, 1);
 });
 
-test("al perder el seguimiento detiene y desarma después de 200 ms", async () => {
+test("al perder el seguimiento detiene una vez y permite continuar sin rearmar", async () => {
   const { controller, calls } = setup();
   controller.update(command(1), 0);
   controller.update(command(1), 500);
@@ -39,8 +39,15 @@ test("al perder el seguimiento detiene y desarma después de 200 ms", async () =
   controller.update({ kind: "lost", reason: "sin manos" }, 600);
   controller.update({ kind: "lost", reason: "sin manos" }, 800);
   await flush();
+  controller.update({ kind: "lost", reason: "sin manos" }, 1100);
   assert.deepEqual(calls, [1, 9]);
-  assert.equal(controller.armed, false);
+  assert.equal(controller.armed, true);
+  controller.update(command(2), 1200);
+  controller.update(command(2), 1699);
+  assert.deepEqual(calls, [1, 9]);
+  controller.update(command(2), 1700);
+  await flush();
+  assert.deepEqual(calls, [1, 9, 2]);
 });
 
 test("al cambiar de comando detiene primero y conserva el control armado", async () => {
@@ -76,7 +83,7 @@ test("al volver a neutral envía STOP sin desarmar y permite el siguiente gesto"
   assert.equal(controller.armed, true);
 });
 
-test("un gesto ambiguo sostenido activa STOP y desarma", async () => {
+test("un gesto ambiguo sostenido activa STOP sin desarmar", async () => {
   const { controller, calls } = setup();
   controller.update(command(1), 0);
   controller.update(command(1), 500);
@@ -86,7 +93,7 @@ test("un gesto ambiguo sostenido activa STOP y desarma", async () => {
   controller.update(ambiguous, 800);
   await flush();
   assert.deepEqual(calls, [1, 9]);
-  assert.equal(controller.armed, false);
+  assert.equal(controller.armed, true);
 });
 
 test("el botón de parada manual envía STOP prioritario cuando está armado", async () => {

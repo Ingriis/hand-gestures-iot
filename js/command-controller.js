@@ -92,17 +92,14 @@ export class CommandController {
 
     this.pendingKey = null;
     this.pendingAt = 0;
-    const requiresSafetyStop = candidate.kind !== "neutral";
-    if (!requiresSafetyStop && this.activeCommandId === null) {
+    if (this.activeCommandId === null && !this.requestController) {
       this.invalidSince = null;
       return;
     }
     if (this.invalidSince === null) this.invalidSince = now;
-    const shouldStop = this.activeCommandId !== null || (requiresSafetyStop && this.armed);
-    if (now - this.invalidSince >= CONFIG.gestures.trackingLossMs && shouldStop) {
-      const reason = candidate.kind === "lost" ? "Seguimiento perdido · DETENER y rearme manual" : candidate.kind === "neutral" ? "Gesto neutral · DETENER" : "Gesto ambiguo · DETENER y rearme manual";
-      const keepArmed = candidate.kind === "neutral";
-      this.#requestStop(reason, true, !keepArmed, keepArmed);
+    if (now - this.invalidSince >= CONFIG.gestures.trackingLossMs) {
+      const reason = candidate.kind === "lost" ? "Seguimiento perdido · DETENER" : candidate.kind === "neutral" ? "Gesto neutral · DETENER" : "Gesto no fiable · DETENER";
+      this.#requestStop(reason, true, false, true);
     }
   }
 

@@ -4,7 +4,7 @@ import { HandTracker } from "./hand-tracker.js";
 import { getGestureCandidate, makeCalibrationSample, combineCalibrationSamples } from "./gesture-engine.js?v=sonido";
 import { ApiClient, API_CONTRACT } from "./api-client.js?v=sonido";
 import { WsClient } from "./ws-client.js";
-import { CommandController } from "./command-controller.js";
+import { CommandController } from "./command-controller.js?v=stop-sin-rearme";
 import { drawLandmarks, extractHands, highlightMovement, logActivity, toggleHandSides, ui, updateHands } from "./ui.js";
 
 const camera = new Camera(ui.video);
