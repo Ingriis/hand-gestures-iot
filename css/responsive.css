@@ -686,6 +686,21 @@ footer {
   }
 }
 
+/* En el control intercambiable el panel de movimientos no se oculta:
+   debe seguir visible dentro de la mitad izquierda del dashboard. */
+@media (orientation: landscape) and (max-width: 900px) and (max-height: 600px) {
+  html.embedded-mode .side-panel .movement-card {
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  html.embedded-mode .side-panel .movement-list {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
 /* Final control-panel layout: every area stays within the viewport. */
 html,
 body {
