@@ -593,6 +593,8 @@ footer {
   }
   .side-panel .info-card { padding: 7px; border-radius: 10px; }
   .side-panel .info-card h2 { margin-bottom: 5px; font-size: .68rem; }
+  .side-panel .movement-card,
+  .camera-card .notice { display: none; }
   .hand-row { gap: 5px; padding: 4px 0; }
   .hand-icon { width: 22px; height: 22px; font-size: .8rem; border-radius: 6px; }
   .hand-row strong, .hand-row p, .readout, .calibration-readout, .confirm-readout { font-size: .58rem; }
