@@ -642,6 +642,18 @@ footer {
     overflow-y: auto;
   }
 
+  .side-panel .movement-card {
+    display: block;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .side-panel .movement-list {
+    height: auto;
+    min-height: max-content;
+  }
+
   .log-card { display: none; }
 }
 
