@@ -20,6 +20,7 @@ let latestHands = [];
 let calibrationCapture = null;
 let vehicleReportedConnected = null;
 let lastControllerMessage = "";
+let lastTwinHttpResponse = null;
 let confirmCandidateId = null;
 let confirmCandidateAt = 0;
 
@@ -147,6 +148,13 @@ function updateControlUi(state) {
   if (state.http) {
     ui.apiStatus.textContent = "Conectada";
     ui.apiStatus.className = "service-ok";
+    if (state.http !== lastTwinHttpResponse && state.requestedCommand !== undefined) {
+      lastTwinHttpResponse = state.http;
+      const command = COMMAND_NAMES[state.requestedCommand];
+      if (command && window.parent !== window) {
+        window.parent.postMessage({ type: "control-iot-command", command }, "https://ingriis.github.io");
+      }
+    }
   }
   if (state.error) {
     ui.apiStatus.textContent = "Error en endpoint de movimientos";
