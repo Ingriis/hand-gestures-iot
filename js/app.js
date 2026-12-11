@@ -1,8 +1,8 @@
 import { CONFIG } from "./config.js";
 import { Camera } from "./camera.js";
 import { HandTracker } from "./hand-tracker.js";
-import { getGestureCandidate, makeCalibrationSample, combineCalibrationSamples } from "./gesture-engine.js";
-import { ApiClient, API_CONTRACT } from "./api-client.js";
+import { getGestureCandidate, makeCalibrationSample, combineCalibrationSamples } from "./gesture-engine.js?v=sonido";
+import { ApiClient, API_CONTRACT } from "./api-client.js?v=sonido";
 import { WsClient } from "./ws-client.js";
 import { CommandController } from "./command-controller.js";
 import { drawLandmarks, extractHands, highlightMovement, logActivity, toggleHandSides, ui, updateHands } from "./ui.js";
@@ -15,6 +15,7 @@ let frameHandle = 0;
 let lastVideoTime = -1;
 let lastInferenceAt = 0;
 let starting = false;
+let autoArmPending = false;
 let latestHands = [];
 let calibrationCapture = null;
 let vehicleReportedConnected = null;
@@ -94,7 +95,6 @@ function handleWsMessage(message) {
   if (typeof state?.conectado === "boolean" || state?.conectado === 0 || state?.conectado === 1) {
     vehicleReportedConnected = state.conectado === true || state.conectado === 1;
   }
-  ui.lastEvent.textContent = formatEvent(message);
   logActivity(`WSS recibió ${formatEvent(message)}`, "success");
   if (vehicleReportedConnected === true && controller.armed) {
     controller.disarm("WSS reporta la unidad conectada; envío desarmado por seguridad.");
@@ -111,7 +111,13 @@ function refreshArmControl() {
   }
   const bothCalibrated = Boolean(calibration.left && calibration.right);
   const disconnected = vehicleReportedConnected === false;
-  ui.armButton.disabled = !(ws.connected && bothCalibrated && disconnected && camera.active);
+  const canArm = ws.connected && bothCalibrated && disconnected && camera.active && !calibrationCapture && !document.hidden;
+  if (autoArmPending && canArm) {
+    autoArmPending = false;
+    controller.arm({ wsConnected: true, calibrated: true });
+    return;
+  }
+  ui.armButton.disabled = !canArm;
   ui.armButton.textContent = "Habilitar control remoto";
 }
 
@@ -139,12 +145,10 @@ function updateControlUi(state) {
       : state.state === "ENVIANDO" ? `Enviando ${command}…` : command;
   }
   if (state.http) {
-    ui.httpStatus.textContent = `HTTP ${state.http.status} · aceptado`;
     ui.apiStatus.textContent = "Conectada";
     ui.apiStatus.className = "service-ok";
   }
   if (state.error) {
-    ui.httpStatus.textContent = "Error · solicitud sin aceptación";
     ui.apiStatus.textContent = "Error en endpoint de movimientos";
     ui.apiStatus.className = "service-error";
   }
@@ -163,6 +167,7 @@ const COMMAND_NAMES = Object.freeze({
   6: "BAJAR_HORQUILLAS",
   8: "LUCES",
   9: "DETENER",
+  11: "SONIDO",
   13: "AVANZAR_IZQUIERDA",
   14: "AVANZAR_DERECHA",
   15: "RETROCEDER_IZQUIERDA",
@@ -187,7 +192,9 @@ function captureCalibration(hands) {
     ui.calibrationProgress.value = 32;
     ui.calibrationStatus.textContent = "Calibradas · izquierda y derecha";
     ui.gestureStatus.textContent = "Neutral calibrado · ambas manos";
-    ui.safetyNotice.textContent = "Calibración completa. El modo sigue desarmado; arma solo con el WSS conectado y la unidad reportada desconectada.";
+    ui.safetyNotice.textContent = autoArmPending
+      ? "Calibración completa. Armado automático en cuanto WSS reporte la unidad desconectada."
+      : "Calibración completa. Habilita el control remoto cuando quieras operar.";
     logActivity("Calibración neutral completada para izquierda y derecha.", "success");
     refreshArmControl();
     return;
@@ -252,6 +259,7 @@ function processFrame(now) {
 }
 
 async function closeCamera() {
+  autoArmPending = false;
   if (controller.armed || controller.activeCommandId !== null) {
     void controller.connectionLost("Cámara cerrada");
   } else {
@@ -260,6 +268,8 @@ async function closeCamera() {
   cancelAnimationFrame(frameHandle);
   frameHandle = 0;
   calibrationCapture = null;
+  calibration.left = null;
+  calibration.right = null;
   camera.stop();
   tracker.close();
   ui.stage.classList.remove("is-live");
@@ -290,7 +300,8 @@ async function startCamera() {
     ui.stage.classList.add("is-live");
     ui.cameraStatus.textContent = "Cámara activa · procesamiento local";
     await tracker.initialize(setModelStatus);
-    controller.startLocal();
+    autoArmPending = true;
+    ui.safetyNotice.textContent = "Calibra ambas manos para habilitar el armado automático.";
     ui.calibrateButton.disabled = false;
     lastVideoTime = -1;
     lastInferenceAt = 0;
@@ -344,6 +355,7 @@ ui.invertHandsButton.addEventListener("click", () => {
   logActivity(inverted ? "Etiquetas izquierda/derecha invertidas manualmente." : "Etiquetas automáticas restauradas.", "info");
 });
 ui.armButton.addEventListener("click", () => {
+  autoArmPending = false;
   if (controller.armed) {
     void controller.setLocal("Envío REST desarmado manualmente.");
     return;

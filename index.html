@@ -9,7 +9,7 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
     <link rel="stylesheet" href="./css/styles.css" />
-    <link rel="stylesheet" href="./css/responsive.css?v=11" />
+    <link rel="stylesheet" href="./css/responsive.css?v=12" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -22,7 +22,7 @@
         }
       }
     </script>
-    <script type="module" src="./js/bootstrap.js?v=rest-only"></script>
+    <script type="module" src="./js/bootstrap.js?v=auto-sonido"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -62,7 +62,7 @@
             <button id="invertHands" class="button" type="button" aria-pressed="false">Invertir manos</button>
             <button id="armToggle" class="button button-arm" type="button" disabled>Habilitar control remoto</button>
           </div>
-          <p id="safetyNotice" class="notice">El control inicia desarmado. Para control REST se requiere calibración y conexión WSS; arma el envío solo con el vehículo físico desconectado. En control armado, vuelve a una postura neutral manteniendo las manos visibles para detener sin desarmar.</p>
+          <p id="safetyNotice" class="notice">Inicia la cámara y calibra ambas manos. El control se arma automáticamente cuando WSS reporta la unidad desconectada.</p>
         </div>
 
         <aside class="side-panel">
@@ -88,13 +88,9 @@
               <li data-command-id="5"><span class="movement-symbol">▲</span><strong>Subir horquillas · #5</strong><small>Derecha: solo índice arriba</small></li>
               <li data-command-id="6"><span class="movement-symbol">▼</span><strong>Bajar horquillas · #6</strong><small>Derecha: índice + medio arriba</small></li>
               <li data-command-id="8"><span class="movement-symbol">👍</span><strong>Luces · #8</strong><small>Derecha: pulgar arriba</small></li>
+              <li data-command-id="11"><span class="movement-symbol">👎</span><strong>Sonido · #11</strong><small>Derecha: pulgar abajo</small></li>
               <li data-command-id="9"><span class="movement-symbol movement-stop">✋</span><strong>Detener · #9</strong><small>Palma abierta o botón rojo</small></li>
             </ul>
-          </section>
-          <section class="info-card services-card control-sensor-panel">
-            <h2>Servicios</h2>
-            <div class="readout"><span>HTTP</span><strong id="httpStatus">Sin solicitud</strong></div>
-            <div class="readout"><span>Último evento WSS</span><strong id="lastEvent">Sin eventos</strong></div>
           </section>
           <section class="info-card log-card control-sensor-panel">
             <h2>Consola de actividad</h2>

@@ -48,6 +48,11 @@ test("el pulgar arriba de la derecha activa luces", () => {
   assert.equal(getGestureCandidate([hand("right", { thumb: "up" })]).commandId, 8);
 });
 
+test("el pulgar abajo derecho activa sonido y el izquierdo conserva retroceso", () => {
+  assert.equal(getGestureCandidate([hand("right", { thumb: "down" })]).commandId, 11);
+  assert.equal(getGestureCandidate([hand("left", { thumb: "down" })]).commandId, 2);
+});
+
 test("la palma abierta activa STOP inmediato", () => {
   const open = hand("right", { thumb: "up", fingers: ["index", "middle", "ring", "pinky"] });
   const candidate = getGestureCandidate([open]);

@@ -23,6 +23,7 @@ export const CONFIG = Object.freeze({
     RAISE_FORKS: 5,
     LOWER_FORKS: 6,
     LIGHTS: 8,
+    SOUND: 11,
     STOP: 9,
     ADVANCE_LEFT: 13,
     ADVANCE_RIGHT: 14,

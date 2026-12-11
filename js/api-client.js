@@ -1,4 +1,4 @@
-import { CONFIG } from "./config.js";
+import { CONFIG } from "./config.js?v=sonido";
 
 // This client intentionally exposes one REST operation only.
 export const API_CONTRACT = Object.freeze({
@@ -16,6 +16,7 @@ const ENABLED_COMMAND_IDS = new Set([
   CONFIG.commands.RAISE_FORKS,
   CONFIG.commands.LOWER_FORKS,
   CONFIG.commands.LIGHTS,
+  CONFIG.commands.SOUND,
   CONFIG.commands.STOP,
   CONFIG.commands.ADVANCE_LEFT,
   CONFIG.commands.ADVANCE_RIGHT,

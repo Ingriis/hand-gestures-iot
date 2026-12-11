@@ -99,7 +99,7 @@ body {
 
 .side-panel {
   min-height: 0;
-  grid-template-rows: minmax(124px, 0.45fr) minmax(0, 0.87fr) minmax(52px, 0.18fr);
+  grid-template-rows: minmax(124px, 0.45fr) minmax(0, 1fr);
   gap: 8px;
   overflow: hidden;
 }
@@ -187,7 +187,7 @@ body {
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(11, minmax(0, 1fr));
   gap: 2px;
 }
 
@@ -412,7 +412,7 @@ footer {
 
   .side-panel {
     grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
     gap: 5px;
   }
 
@@ -457,7 +457,7 @@ footer {
 
   .movement-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
     gap: 2px;
   }
 
@@ -600,7 +600,7 @@ body {
 
 .movement-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
   gap: 5px;
 }
 
@@ -677,7 +677,7 @@ body {
 
   .movement-list {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(10, minmax(0, 1fr));
+    grid-template-rows: repeat(11, minmax(0, 1fr));
     gap: 3px;
   }
 

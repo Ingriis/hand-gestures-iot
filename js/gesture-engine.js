@@ -1,4 +1,4 @@
-import { CONFIG } from "./config.js";
+import { CONFIG } from "./config.js?v=sonido";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const distance2d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -91,8 +91,9 @@ function rightHandCommand(landmarks) {
   const { thumb, index, middle, ring, pinky } = fingers.extended;
   const onlyIndex = index && !middle && !ring && !pinky;
   const indexAndMiddle = index && middle && !ring && !pinky;
-  const thumbsUp = thumb && !index && !middle && !ring && !pinky && fingers.thumbDirection === "up";
-  if (thumbsUp) return { kind: "command", commandId: CONFIG.commands.LIGHTS, gesture: "PULGAR ARRIBA · LUCES", source: "right" };
+  const thumbOnly = thumb && !index && !middle && !ring && !pinky;
+  if (thumbOnly && fingers.thumbDirection === "up") return { kind: "command", commandId: CONFIG.commands.LIGHTS, gesture: "PULGAR ARRIBA · LUCES", source: "right" };
+  if (thumbOnly && fingers.thumbDirection === "down") return { kind: "command", commandId: CONFIG.commands.SOUND, gesture: "PULGAR ABAJO · SONIDO", source: "right" };
   if (onlyIndex) return { kind: "command", commandId: CONFIG.commands.RAISE_FORKS, gesture: "ÍNDICE · SUBIR HORQUILLAS", source: "right" };
   if (indexAndMiddle) return { kind: "command", commandId: CONFIG.commands.LOWER_FORKS, gesture: "ÍNDICE + MEDIO · BAJAR HORQUILLAS", source: "right" };
   return { kind: "neutral", gesture: "Neutral", source: "right" };

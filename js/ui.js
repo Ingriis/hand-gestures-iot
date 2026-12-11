@@ -19,8 +19,6 @@ export const ui = {
   apiStatus: document.querySelector("#apiStatus"),
   wsStatus: document.querySelector("#wsStatus"),
   rdsStatus: document.querySelector("#rdsStatus"),
-  httpStatus: document.querySelector("#httpStatus"),
-  lastEvent: document.querySelector("#lastEvent"),
   activityLog: document.querySelector("#activityLog"),
   safetyNotice: document.querySelector("#safetyNotice"),
   startButton: document.querySelector("#startCamera"),

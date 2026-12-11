@@ -16,7 +16,7 @@ La interfaz usa un tema visual futurista de centro de mando, con estados de alto
 3. Abre `http://localhost:8765` en Chrome o Brave.
 4. Pulsa **Iniciar cámara** y permite el acceso. Para comprobar dos manos, mantén ambas abiertas, iluminadas y completas dentro del cuadro.
 5. Pulsa **Calibrar postura neutral** y mantén ambas manos en la postura neutra durante aproximadamente un segundo.
-6. WSS se conecta automáticamente en modo escucha. El envío REST sigue desarmado hasta pulsar **Habilitar control remoto** después de calibrar y recibir el estado `conectado=false`.
+6. WSS se conecta automáticamente. Tras iniciar la cámara y calibrar ambas manos, REST se arma automáticamente si WSS reporta `conectado=false`. Si se pierde el seguimiento o la conexión después de armar, habilita el control remoto manualmente al recuperar las condiciones.
 7. Pulsa **DETENER + CERRAR** cuando termines. Solicita STOP si el control está armado, desarma y apaga la cámara; con REST desarmado, la parada es solo local. También se apaga al ocultar la pestaña.
 
 La primera carga requiere acceso a jsDelivr para Tasks Vision y al almacenamiento de Google para el modelo y WASM. MediaPipe infiere en el dispositivo. Su librería puede reportar métricas de uso, pero esta aplicación no envía el video ni lo guarda.
@@ -86,11 +86,11 @@ Los umbrales iniciales ajustables están en `config.js`: dirección del pulgar d
 - Al volver a postura neutral después de un movimiento, se envía STOP tras 200 ms y el control permanece armado para el siguiente gesto. Al cambiar directamente de comando, se envía STOP antes del siguiente movimiento y también permanece armado.
 - Para usar la postura neutral de parada, mantén las manos visibles en una postura que no sea un comando. Perder el seguimiento se considera una condición de seguridad y desarma el control.
 - Una palma abierta, ambos puños, el botón de parada, pérdida de seguimiento, gesto ambiguo, error REST o desconexión WSS sí desarman el control y requieren rearme manual. Si WSS se cae estando armado, se intenta STOP por REST; si no hay red, no se afirma detención física.
-- No se consulta RDS porque no está permitido usar otros endpoints. El indicador RDS se mantiene en **Sin verificar**.
+- La barra superior consulta por separado la salud de API y RDS. Los eventos WSS se registran en el registro de actividad.
 - Los eventos remotos se insertan con `textContent`; no se guardan credenciales ni se usan otros endpoints.
 - WSS se conecta automáticamente al iniciar, reintenta con espera creciente hasta cerrar la página y vuelve a conectar al recuperarse la pestaña.
 
-Estados: `DESARMADO`, `LOCAL`, `ARMADO`, `ENVIANDO`, `ERROR`. Al abrir la aplicación se está desarmado. Cámara y control requieren acciones explícitas; WSS se conecta automáticamente, reintenta con espera creciente y nunca rearma el envío por sí solo.
+El control espera la cámara, la calibración y el estado WSS antes del primer armado automático. El pulgar abajo con la mano derecha corresponde a **Sonido** (`command_id: 11`). El mismo gesto con la mano izquierda conserva **Retroceder**.
 
 ## Integración futura con CONTROL
 
