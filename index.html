@@ -13,8 +13,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://ingriis.github.io/control-iot/assets/css/control-theme.css?v=1" />
     <link rel="stylesheet" href="./css/theme-futuristic.css?v=2" />
+    <link rel="stylesheet" href="https://ingriis.github.io/control-iot/assets/css/control-theme.css?v=2" />
     <script type="importmap">
       {
         "imports": {
@@ -27,7 +27,7 @@
   <body>
     <a class="skip-link" href="#main">Saltar al contenido</a>
     <main id="main" class="shell">
-      <header class="page-header">
+      <header class="page-header control-sensor-topbar">
         <div>
           <h1>Gestos</h1>
           <p class="unit-label">Montacargas · Unidad 1</p>
@@ -40,12 +40,12 @@
       </header>
 
       <section class="workspace" aria-label="Detector de manos">
-        <div class="camera-card">
+        <div class="camera-card control-sensor-panel">
           <div class="card-heading">
             <div><h2>Cámara</h2><p id="cameraStatus" class="muted" role="status" aria-live="polite">Cámara apagada</p></div>
             <span id="modelStatus" class="status-chip">Modelo sin cargar</span>
           </div>
-          <div class="camera-stage" id="cameraStage">
+          <div class="camera-stage control-sensor-stage" id="cameraStage">
             <video id="cameraVideo" autoplay playsinline muted aria-label="Vista de cámara reflejada"></video>
             <canvas id="landmarkCanvas" aria-hidden="true"></canvas>
             <div id="cameraPlaceholder" class="placeholder"><span aria-hidden="true">◎</span><p>Activa la cámara para ver las manos</p><small>El permiso se solicitará al pulsar Iniciar cámara.</small></div>
@@ -61,17 +61,17 @@
         </div>
 
         <aside class="side-panel">
-          <section class="info-card tracking-card">
+          <section class="info-card tracking-card control-sensor-panel">
             <h2 title="P: pulgar · I: índice · M: medio · A: anular · m: meñique; flecha arriba significa extendido">Seguimiento <span class="finger-key">P I M A m</span></h2>
             <div class="hand-row"><span class="hand-icon" aria-hidden="true">←</span><div><strong>Mano izquierda</strong><p id="leftHandStatus" class="muted">No detectada</p></div></div>
             <div class="hand-row"><span class="hand-icon" aria-hidden="true">→</span><div><strong>Mano derecha</strong><p id="rightHandStatus" class="muted">No detectada</p></div></div>
             <div class="readout"><span>Manos detectadas</span><strong id="handCount">0 / 2</strong></div>
-            <div class="readout"><span>Gesto</span><strong id="gestureStatus">Esperando cámara</strong></div>
-            <div class="readout"><span>Comando</span><strong id="commandStatus">Ninguno</strong></div>
+            <div class="readout control-sensor-readout"><span>Gesto</span><strong id="gestureStatus">Esperando cámara</strong></div>
+            <div class="readout control-sensor-readout"><span>Comando</span><strong id="commandStatus">Ninguno</strong></div>
             <div class="calibration-readout"><span id="calibrationStatus">Calibración pendiente</span><progress id="calibrationProgress" max="32" value="0" aria-label="Progreso de calibración de ambas manos"></progress></div>
             <div class="confirm-readout"><span id="confirmStatus">Modo local · solo visualización</span><progress id="confirmProgress" max="500" value="0" aria-label="Confirmación temporal del gesto"></progress></div>
           </section>
-          <section class="info-card movement-card">
+          <section class="info-card movement-card control-sensor-panel">
             <h2>Movimientos de las manos <span class="movement-hint">La fila resaltada es la detectada</span></h2>
             <ul class="movement-list" aria-label="Gestos y acciones del vehículo">
               <li data-command-id="1"><span class="movement-symbol">👍</span><strong>Avanzar · #1</strong><small>Izquierda: pulgar arriba</small></li>
@@ -86,7 +86,7 @@
               <li data-command-id="9"><span class="movement-symbol movement-stop">✋</span><strong>Detener · #9</strong><small>Palma abierta o botón rojo</small></li>
             </ul>
           </section>
-          <section class="info-card services-card">
+          <section class="info-card services-card control-sensor-panel">
             <h2>Servicios</h2>
             <div class="readout"><span>API AWS</span><strong id="apiStatus" class="service-unknown">Sin probar</strong></div>
             <div class="readout"><span>WSS</span><strong id="wsStatus" class="service-unknown">Sin conectar</strong></div>
@@ -95,7 +95,7 @@
             <div class="readout"><span>Último evento WSS</span><strong id="lastEvent">Sin eventos</strong></div>
             <p class="small-note">REST usa solo POST /vehicles/1/movements. RDS no se consulta porque no forma parte del endpoint elegido.</p>
           </section>
-          <section class="info-card log-card">
+          <section class="info-card log-card control-sensor-panel">
             <h2>Consola de actividad</h2>
             <ol id="activityLog" class="activity-log" aria-label="Registro de actividad" aria-live="polite"></ol>
           </section>
