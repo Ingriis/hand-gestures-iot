@@ -534,6 +534,76 @@ footer {
   }
 }
 
+/* Teléfono en horizontal: cámara grande a la izquierda y controles compactos a la derecha. */
+@media (orientation: landscape) and (max-width: 900px) and (max-height: 600px) {
+  .shell {
+    width: 100%;
+    height: 100dvh;
+    padding: 6px 9px 4px;
+    gap: 5px;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  .page-header {
+    margin-bottom: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .page-header h1 { font-size: clamp(1.25rem, 4vw, 2rem); }
+  .page-header .unit-label,
+  .page-header .lede { display: none; }
+  .header-actions { gap: 5px; }
+  .mode-pill, .control-return { padding: 5px 7px; font-size: .62rem; }
+  .control-service-strip { padding: 4px 7px; min-height: 24px; font-size: .62rem; }
+
+  .workspace {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(235px, 31vw);
+    gap: 7px;
+  }
+
+  .camera-card {
+    min-height: 0;
+    padding: 8px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 5px;
+  }
+
+  .card-heading { margin-bottom: 0; }
+  .card-heading h2 { font-size: .78rem; }
+  .card-heading .muted { font-size: .62rem; }
+  .status-chip { padding: 4px 6px; font-size: .58rem; }
+  .camera-stage { min-height: 0; aspect-ratio: auto; }
+  .placeholder { padding: 8px; }
+  .placeholder span { font-size: 1.8rem; }
+  .placeholder p { margin: 3px 0; font-size: .7rem; }
+  .placeholder small { font-size: .58rem; }
+  .controls { gap: 4px; margin-top: 0; }
+  .controls .button { flex: 1 1 calc(50% - 4px); min-height: 29px; padding: 4px 6px; font-size: .62rem; }
+  .controls .button-stop { margin-left: 0; min-height: 31px; }
+  .notice { margin: 0; font-size: .58rem; line-height: 1.15; }
+
+  .side-panel {
+    min-height: 0;
+    overflow-y: auto;
+    gap: 5px;
+    grid-template-columns: 1fr;
+  }
+  .side-panel .info-card { padding: 7px; border-radius: 10px; }
+  .side-panel .info-card h2 { margin-bottom: 5px; font-size: .68rem; }
+  .hand-row { gap: 5px; padding: 4px 0; }
+  .hand-icon { width: 22px; height: 22px; font-size: .8rem; border-radius: 6px; }
+  .hand-row strong, .hand-row p, .readout, .calibration-readout, .confirm-readout { font-size: .58rem; }
+  .readout { padding: 4px 0; }
+  .movement-list { gap: 2px; }
+  .movement-list li { min-height: 22px; padding: 2px 4px; }
+  .movement-list strong, .movement-list small { font-size: .52rem; line-height: 1.05; }
+  .log-card { display: none; }
+  footer { display: none; }
+}
+
 @media (max-height: 620px) {
   .shell {
     padding-block: 5px;
