@@ -575,6 +575,28 @@ footer {
   .camera-card .notice { display: none !important; }
 }
 
+/* Más área útil para la cámara: controles de una sola línea compacta. */
+@media (orientation: portrait) and (max-width: 680px) {
+  .camera-stage {
+    min-height: 190px !important;
+  }
+
+  .controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+    margin-top: 2px !important;
+  }
+
+  .controls .button,
+  .controls .button-stop {
+    min-height: 27px !important;
+    padding: 2px 3px !important;
+    font-size: .5rem !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+  }
+}
+
 /* Teléfono en horizontal: cámara grande a la izquierda y controles compactos a la derecha. */
 @media (orientation: landscape) and (max-width: 900px) and (max-height: 600px) {
   .shell {
