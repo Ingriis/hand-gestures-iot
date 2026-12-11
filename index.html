@@ -13,8 +13,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./css/theme-futuristic.css?v=2" />
-    <link rel="stylesheet" href="https://ingriis.github.io/control-iot/assets/css/control-theme.css?v=2" />
+    <link rel="stylesheet" href="./css/theme-futuristic.css?v=3" />
+    <link rel="stylesheet" href="https://ingriis.github.io/control-iot/assets/css/control-theme.css?v=3" />
     <script type="importmap">
       {
         "imports": {
@@ -22,7 +22,7 @@
         }
       }
     </script>
-    <script type="module" src="./js/bootstrap.js"></script>
+    <script type="module" src="./js/bootstrap.js?v=rest-only"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -34,11 +34,16 @@
           <p class="lede">Detección local de ambas manos con MediaPipe. El video se procesa en este navegador y no se transmite.</p>
         </div>
         <div class="header-actions">
-          <div class="mode-pill" role="status" aria-live="polite">MODO LOCAL · DESARMADO</div>
+          <div class="mode-pill" role="status" aria-live="polite">REST · DESARMADO</div>
           <a class="control-return" href="https://ingriis.github.io/control-iot/">Volver a CONTROL</a>
         </div>
       </header>
 
+      <div class="control-service-strip" aria-label="Estado de servicios" role="status">
+        <span class="service-indicator">API <span id="apiStatus">Conectando…</span></span>
+        <span class="service-indicator">WSS <span id="wsStatus">Conectando…</span></span>
+        <span class="service-indicator">RDS <span id="rdsStatus">Sin verificar</span></span>
+      </div>
       <section class="workspace" aria-label="Detector de manos">
         <div class="camera-card control-sensor-panel">
           <div class="card-heading">
@@ -52,12 +57,12 @@
           </div>
           <div class="controls" aria-label="Controles de cámara">
             <button id="startCamera" class="button button-primary" type="button">Iniciar cámara</button>
-            <button id="stopCamera" class="button button-stop" type="button" aria-label="Detener el control y cerrar la cámara; si REST está desarmado, la parada solo será local">DETENER + CERRAR</button>
+            <button id="stopCamera" class="button button-stop" type="button" aria-label="Detener el control y cerrar la cámara; el control requiere estar armado para enviar órdenes">DETENER + CERRAR</button>
             <button id="calibrate" class="button" type="button" disabled>Calibrar neutral</button>
             <button id="invertHands" class="button" type="button" aria-pressed="false">Invertir manos</button>
             <button id="armToggle" class="button button-arm" type="button" disabled>Habilitar control remoto</button>
           </div>
-          <p id="safetyNotice" class="notice">Modo local: no se envían comandos. Para control REST se requiere calibración y conexión WSS; arma el envío solo con el vehículo físico desconectado. En control armado, vuelve a una postura neutral manteniendo las manos visibles para detener sin desarmar.</p>
+          <p id="safetyNotice" class="notice">El control inicia desarmado. Para control REST se requiere calibración y conexión WSS; arma el envío solo con el vehículo físico desconectado. En control armado, vuelve a una postura neutral manteniendo las manos visibles para detener sin desarmar.</p>
         </div>
 
         <aside class="side-panel">
@@ -69,7 +74,7 @@
             <div class="readout control-sensor-readout"><span>Gesto</span><strong id="gestureStatus">Esperando cámara</strong></div>
             <div class="readout control-sensor-readout"><span>Comando</span><strong id="commandStatus">Ninguno</strong></div>
             <div class="calibration-readout"><span id="calibrationStatus">Calibración pendiente</span><progress id="calibrationProgress" max="32" value="0" aria-label="Progreso de calibración de ambas manos"></progress></div>
-            <div class="confirm-readout"><span id="confirmStatus">Modo local · solo visualización</span><progress id="confirmProgress" max="500" value="0" aria-label="Confirmación temporal del gesto"></progress></div>
+            <div class="confirm-readout"><span id="confirmStatus">Control desarmado</span><progress id="confirmProgress" max="500" value="0" aria-label="Confirmación temporal del gesto"></progress></div>
           </section>
           <section class="info-card movement-card control-sensor-panel">
             <h2>Movimientos de las manos <span class="movement-hint">La fila resaltada es la detectada</span></h2>
@@ -88,12 +93,8 @@
           </section>
           <section class="info-card services-card control-sensor-panel">
             <h2>Servicios</h2>
-            <div class="readout"><span>API AWS</span><strong id="apiStatus" class="service-unknown">Sin probar</strong></div>
-            <div class="readout"><span>WSS</span><strong id="wsStatus" class="service-unknown">Sin conectar</strong></div>
-            <div class="readout"><span>RDS</span><strong id="rdsStatus" class="service-unknown">Sin verificar</strong></div>
             <div class="readout"><span>HTTP</span><strong id="httpStatus">Sin solicitud</strong></div>
             <div class="readout"><span>Último evento WSS</span><strong id="lastEvent">Sin eventos</strong></div>
-            <p class="small-note">REST usa solo POST /vehicles/1/movements. RDS no se consulta porque no forma parte del endpoint elegido.</p>
           </section>
           <section class="info-card log-card control-sensor-panel">
             <h2>Consola de actividad</h2>

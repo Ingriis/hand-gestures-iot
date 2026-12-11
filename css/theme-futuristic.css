@@ -30,6 +30,7 @@ body {
   position: relative;
   z-index: 1;
   isolation: isolate;
+  grid-template-rows: auto auto minmax(0, 1fr);
 }
 
 .page-header {

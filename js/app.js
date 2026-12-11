@@ -2,7 +2,7 @@ import { CONFIG } from "./config.js";
 import { Camera } from "./camera.js";
 import { HandTracker } from "./hand-tracker.js";
 import { getGestureCandidate, makeCalibrationSample, combineCalibrationSamples } from "./gesture-engine.js";
-import { ApiClient } from "./api-client.js";
+import { ApiClient, API_CONTRACT } from "./api-client.js";
 import { WsClient } from "./ws-client.js";
 import { CommandController } from "./command-controller.js";
 import { drawLandmarks, extractHands, highlightMovement, logActivity, toggleHandSides, ui, updateHands } from "./ui.js";
@@ -42,7 +42,7 @@ function updateConfirmFeedback(candidate, now) {
   }
   const elapsed = Math.min(CONFIG.gestures.stableMs, Math.max(0, now - confirmCandidateAt));
   ui.confirmProgress.value = elapsed;
-  if (!controller.armed) ui.confirmStatus.textContent = "Modo local · no se enviará";
+  if (!controller.armed) ui.confirmStatus.textContent = "Control desarmado · sin envío";
   else if (elapsed >= CONFIG.gestures.stableMs) ui.confirmStatus.textContent = "Gesto confirmado · enviando";
   else ui.confirmStatus.textContent = `Mantén el gesto · ${((CONFIG.gestures.stableMs - elapsed) / 1000).toFixed(1)} s`;
 }
@@ -117,15 +117,15 @@ function refreshArmControl() {
 
 function updateControlUi(state) {
   const modePill = document.querySelector(".mode-pill");
-  modePill.textContent = state.armed ? "MODO ARMADO · REST" : state.state === "ERROR" ? "ERROR · DESARMADO" : "MODO LOCAL · DESARMADO";
+  modePill.textContent = state.armed ? "REST · ARMADO" : state.state === "ERROR" ? "ERROR · DESARMADO" : "REST · DESARMADO";
   ui.armButton.textContent = state.armed ? "Deshabilitar control remoto" : "Habilitar control remoto";
   if (state.candidate && state.requestedCommand === undefined && state.state !== "ENVIANDO") {
     const candidate = state.candidate;
     if (candidate.kind === "command") {
       const name = COMMAND_NAMES[candidate.commandId] ?? `command_id ${candidate.commandId}`;
-      ui.commandStatus.textContent = state.armed ? `Mantén 0.5 s · ${name}` : `Simulación local · ${name}`;
+      ui.commandStatus.textContent = state.armed ? `Mantén 0.5 s · ${name}` : `Detectado · ${name}`;
     } else if (candidate.kind === "stop") {
-      ui.commandStatus.textContent = state.armed ? "DETENER prioritario" : "Parada local · desarmado";
+      ui.commandStatus.textContent = state.armed ? "DETENER prioritario" : "DETENER detectado · desarmado";
     } else if (candidate.kind === "ambiguous" || candidate.kind === "lost") {
       ui.commandStatus.textContent = candidate.reason ?? "Sin seguimiento fiable";
     } else if (candidate.kind === "neutral") {
@@ -140,7 +140,7 @@ function updateControlUi(state) {
   }
   if (state.http) {
     ui.httpStatus.textContent = `HTTP ${state.http.status} · aceptado`;
-    ui.apiStatus.textContent = "Respondió al endpoint de movimientos";
+    ui.apiStatus.textContent = "Conectada";
     ui.apiStatus.className = "service-ok";
   }
   if (state.error) {
@@ -272,7 +272,7 @@ async function closeCamera() {
   ui.calibrationProgress.value = 0;
   ui.calibrationStatus.textContent = "Calibración pendiente";
   ui.confirmProgress.value = 0;
-  ui.confirmStatus.textContent = "Modo local · solo visualización";
+  ui.confirmStatus.textContent = "Control desarmado";
   confirmCandidateId = null;
   confirmCandidateAt = 0;
   highlightMovement(null);
@@ -370,8 +370,21 @@ window.addEventListener("pagehide", () => {
   ws.disconnect();
 });
 
-ui.rdsStatus.textContent = "Sin verificar";
+async function readService(path, label, target) {
+  try {
+    const response = await fetch(`${API_CONTRACT.baseUrl}${path}`, { signal: AbortSignal.timeout(API_CONTRACT.timeoutMs) });
+    const body = await response.json();
+    const available = response.ok && body.status === "available";
+    target.textContent = available ? label : "No disponible";
+    target.className = available ? "service-ok" : "service-error";
+  } catch {
+    target.textContent = "Sin verificar";
+    target.className = "service-error";
+  }
+}
+void readService("/health", "Conectada", ui.apiStatus);
+void readService("/health/database", "Activo · conectado", ui.rdsStatus);
 ui.wsStatus.textContent = "Conectando automáticamente…";
 ws.connect();
-logActivity("Modo local y desarmado. REST disponible solo mediante POST /vehicles/1/movements.");
+logActivity("REST seleccionado. El control inicia desarmado.");
 refreshArmControl();
