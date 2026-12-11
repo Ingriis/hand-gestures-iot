@@ -4,7 +4,6 @@ import { CONFIG } from "./config.js?v=sonido";
 export const API_CONTRACT = Object.freeze({
   baseUrl: "https://vehiculo-iot-ingrid.duckdns.org",
   vehicleId: 1,
-  commandsPath: vehicleId => `/vehicles/${vehicleId}/commands`,
   movementPath: vehicleId => `/vehicles/${vehicleId}/movements`,
   movementMethod: "POST",
   movementBody: commandId => ({ command_id: commandId }),
@@ -31,8 +30,8 @@ export class ApiClient {
     this.vehicleId = vehicleId;
   }
 
-  async sendMovement(commandId, externalSignal, { allowPower = false } = {}) {
-    if (!Number.isInteger(commandId) || (!allowPower && !ENABLED_COMMAND_IDS.has(commandId))) {
+  async sendMovement(commandId, externalSignal) {
+    if (!Number.isInteger(commandId) || !ENABLED_COMMAND_IDS.has(commandId)) {
       throw new TypeError(`command_id ${commandId} no pertenece al catálogo activo integrado.`);
     }
     const controller = new AbortController();
@@ -63,21 +62,6 @@ export class ApiClient {
       clearTimeout(timeout);
       externalSignal?.removeEventListener("abort", relayAbort);
     }
-  }
-
-  async sendPowerOn(externalSignal) {
-    const response = await fetch(`${this.baseUrl}${API_CONTRACT.commandsPath(this.vehicleId)}`, {
-      headers: { "Accept": "application/json" },
-      signal: externalSignal,
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}: no se pudo consultar el catálogo.`);
-    const catalog = await response.json();
-    const items = Array.isArray(catalog) ? catalog : (Array.isArray(catalog?.commands) ? catalog.commands : []);
-    const command = items.find(item =>
-      Number(item.activo) === 1 && ["ENCENDER_AUTO", "ENCENDER", "POWER"].includes(String(item.nombre).toUpperCase()));
-    if (!command) throw new Error("El catálogo no contiene ENCENDER_AUTO activo.");
-    const id = Number(command.id_comando ?? command.id);
-    return this.sendMovement(id, externalSignal, { allowPower: true });
   }
 }
 
